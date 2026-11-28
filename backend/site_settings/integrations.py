@@ -32,7 +32,7 @@ def get_config(name):
         if row:
             val = (row.config or {}).get(key) if key in spec.get("config", []) else (row.secrets or {}).get(key)
         if val in (None, ""):
-            val = os.environ.get(f"{name.upper()}_{key.upper()}", "")
+            val = os.environ.get(f"{name.upper()}_{key.upper()}", "").strip()
         out[key] = val
     return out
 
