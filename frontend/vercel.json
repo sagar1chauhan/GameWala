@@ -1,7 +1,7 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://gamewala-api.onrender.com/api/:path*" },
-    { "source": "/media/:path*", "destination": "https://gamewala-api.onrender.com/media/:path*" },
+    { "source": "/api/:path*", "destination": "https://gamewala.onrender.com/api/:path*" },
+    { "source": "/media/:path*", "destination": "https://gamewala.onrender.com/media/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
