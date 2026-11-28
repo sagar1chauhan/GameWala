@@ -1,0 +1,54 @@
+# docker compose up --build   →  site on http://localhost:8080 , API docs on http://localhost:8080/api/docs/
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-gamewala}
+      MYSQL_USER: ${DB_USER:-gamewala}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-gamewala_dev_pw}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev_pw}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes: [mysql_data:/var/lib/mysql]
+    healthcheck: { test: ["CMD", "mysqladmin", "ping", "-h", "localhost"], interval: 5s, retries: 20 }
+
+  redis:
+    image: redis:7-alpine
+
+  backend:
+    build: { context: ., dockerfile: docker/backend.Dockerfile }
+    env_file: .env
+    environment:
+      DB_ENGINE: mysql
+      DB_HOST: mysql
+      DB_USER: ${DB_USER:-gamewala}
+      DB_PASSWORD: ${DB_PASSWORD:-gamewala_dev_pw}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_EAGER: "0"
+      MEDIA_ROOT: /media
+    volumes: [media:/media]
+    depends_on: { mysql: { condition: service_healthy }, redis: { condition: service_started } }
+
+  celery:
+    build: { context: ., dockerfile: docker/backend.Dockerfile }
+    command: celery -A config worker -l info
+    env_file: .env
+    environment: { DB_ENGINE: mysql, DB_HOST: mysql, DB_USER: "${DB_USER:-gamewala}", DB_PASSWORD: "${DB_PASSWORD:-gamewala_dev_pw}", REDIS_URL: "redis://redis:6379/0", CELERY_EAGER: "0", MEDIA_ROOT: /media }
+    volumes: [media:/media]
+    depends_on: [backend]
+
+  beat:
+    build: { context: ., dockerfile: docker/backend.Dockerfile }
+    command: celery -A config beat -l info
+    env_file: .env
+    environment: { DB_ENGINE: mysql, DB_HOST: mysql, DB_USER: "${DB_USER:-gamewala}", DB_PASSWORD: "${DB_PASSWORD:-gamewala_dev_pw}", REDIS_URL: "redis://redis:6379/0", CELERY_EAGER: "0" }
+    depends_on: [backend]
+
+  frontend:
+    build: { context: ., dockerfile: docker/frontend.Dockerfile }
+    ports: ["8080:80"]
+    volumes: [media:/media:ro]
+    depends_on: [backend]
+
+volumes:
+  mysql_data:
+  media:

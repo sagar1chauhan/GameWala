@@ -1,0 +1,16 @@
+.env
+*.pyc
+__pycache__/
+venv/
+.venv/
+backend/media/
+backend/staticfiles/
+backend/db.sqlite3
+node_modules/
+frontend/dist/
+backups/
+attendance-bridge/config.ini
+attendance-bridge/queue.sqlite3
+*.log
+gamewala-project.zip
+.pytest_cache/

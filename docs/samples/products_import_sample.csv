@@ -1,0 +1,4 @@
+sku,name,category,brand,platform,condition,price,mrp,stock,hsn,gst_rate,warranty_months,description
+GW-PS5-SLIM-D,PlayStation 5 Slim Disc Edition,PS5,Sony,PS5,new,49990,54990,5,9504,18,12,Brand new PS5 Slim with DualSense controller
+GW-DS4-USED,DualShock 4 Controller (Pre-owned),PlayStation Accessories,Sony,PS4,preowned,2490,4490,8,9504,18,3,Tested pre-owned controller
+GW-FC25-PS5,EA Sports FC 25 (PS5),PS5 Games,EA,PS5,new,3999,4999,10,950450,18,0,Football game for PS5
