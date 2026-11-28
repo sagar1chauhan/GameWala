@@ -99,7 +99,8 @@ DEFAULTS = {
 INTEGRATIONS = {
     "sms": {"providers": ["mock", "msg91", "fast2sms", "generic_http"],
             "config": ["sender_id", "route", "url_template"], "secrets": ["auth_key"]},
-    "email": {"providers": ["smtp"], "config": ["host", "port", "use_tls", "from_email", "username"], "secrets": ["password"]},
+    "email": {"providers": ["smtp", "brevo"], "config": ["host", "port", "use_tls", "from_email", "username"],
+              "secrets": ["password", "api_key"]},
     "razorpay": {"providers": ["razorpay"], "config": ["key_id"], "secrets": ["key_secret", "webhook_secret"]},
     "shiprocket": {"providers": ["shiprocket"], "config": ["email", "pickup_location", "channel_id"],
                    "secrets": ["password", "webhook_token"]},

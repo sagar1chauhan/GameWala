@@ -142,7 +142,7 @@ function Inbox() {
   const { data: quick } = useQuery({ queryKey: ["quick"], queryFn: () => get("/whatsapp/quick-replies/") });
   const { data: tpls } = useQuery({ queryKey: ["tpl-approved"], queryFn: () => get("/whatsapp/templates/", { status: "approved" }) });
   const conv = rows(convs).find((c) => c.id === active);
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [msgs]);
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
   const send = async (body) => {
     try {
       await post(`/whatsapp/conversations/${active}/send/`, body);

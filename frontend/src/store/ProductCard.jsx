@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../lib/cart";
 import { money } from "../lib/format";
@@ -6,7 +7,8 @@ import { Badge, useToast } from "../components/ui";
 import Icon from "../components/Icon";
 
 export function ProductImage({ src, name, platform }) {
-  if (src) return <img src={src} alt={name} loading="lazy" decoding="async" />;
+  const [failed, setFailed] = useState(false);
+  if (src && !failed) return <img src={src} alt={name} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
   return <div className="cat-art">{platform || name?.split(" ")[0]}</div>;
 }
 

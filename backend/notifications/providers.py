@@ -92,6 +92,8 @@ def send_email(to, subject, text, attachments=None):
         log.info("[MOCK EMAIL] to=%s subject=%s\n%s", to, subject, text[:500])
         return True, "mock", "", "MOCK"
     cfg = get_config("email")
+    if (cfg.get("provider") or "").lower() == "brevo":
+        return send_email_brevo(cfg, to, subject, text, attachments)
     conn = get_connection(
         backend="django.core.mail.backends.smtp.EmailBackend",
         host=cfg.get("host") or settings.EMAIL_HOST, port=int(cfg.get("port") or settings.EMAIL_PORT),
@@ -107,6 +109,24 @@ def send_email(to, subject, text, attachments=None):
         msg.attach(name, content, mime)
     msg.send(fail_silently=False)
     return True, "smtp", "", "LIVE"
+
+
+def send_email_brevo(cfg, to, subject, text, attachments=None):
+    """Brevo (Sendinblue) HTTPS API – works where SMTP ports are blocked (Render free plan).
+    Sender address must be verified in Brevo → Senders."""
+    import base64
+    from email.utils import parseaddr
+
+    name, addr = parseaddr(cfg.get("from_email") or settings.DEFAULT_FROM_EMAIL)
+    body = {"sender": {"name": name or "GameWala", "email": addr or cfg.get("username") or settings.EMAIL_HOST_USER},
+            "to": [{"email": to}], "subject": subject, "textContent": text, "htmlContent": email_html(subject, text)}
+    if attachments:
+        body["attachment"] = [{"name": n, "content": base64.b64encode(c).decode()} for n, c, _ in attachments]
+    r = requests.post("https://api.brevo.com/v3/smtp/email", json=body, timeout=TIMEOUT,
+                      headers={"api-key": cfg.get("api_key", ""), "accept": "application/json"})
+    if r.status_code >= 300:
+        return False, "", r.text[:500], "LIVE"
+    return True, (r.json().get("messageId") or "brevo")[:120], "", "LIVE"
 
 
 def email_html(subject, text):

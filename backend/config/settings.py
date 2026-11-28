@@ -36,6 +36,9 @@ if not SECRET_KEY:
     raise RuntimeError("DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is off")
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+if env("RENDER_EXTERNAL_HOSTNAME"):  # set automatically by Render
+    ALLOWED_HOSTS.append(env("RENDER_EXTERNAL_HOSTNAME"))
+SERVE_MEDIA = env_bool("SERVE_MEDIA", False)  # let Django serve /media when there is no nginx (Render)
 FRONTEND_URL = env("FRONTEND_URL", "http://localhost:5173").rstrip("/")
 BACKEND_URL = env("BACKEND_URL", "http://localhost:8000").rstrip("/")
 
@@ -78,6 +81,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "core.middleware.SecurityHeadersMiddleware",
+    *(["whitenoise.middleware.WhiteNoiseMiddleware"] if __import__("importlib").util.find_spec("whitenoise") else []),
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -107,12 +111,28 @@ TEMPLATES = [
 ]
 
 # ---------------------------------------------------------------- Database
-DB_ENGINE = env("DB_ENGINE", "mysql").lower()
+DB_ENGINE = (env("DB_ENGINE") or ("postgres" if env("DATABASE_URL") else "mysql")).strip().lower()
 if DB_ENGINE == "sqlite":
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
+elif DB_ENGINE in ("postgres", "postgresql"):
+    # Render / hosted Postgres: DATABASE_URL=postgres://user:pass@host:5432/dbname
+    from urllib.parse import unquote, urlparse
+
+    _u = urlparse(env("DATABASE_URL", ""))
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": _u.path.lstrip("/"),
+            "USER": unquote(_u.username or ""),
+            "PASSWORD": unquote(_u.password or ""),
+            "HOST": _u.hostname or "",
+            "PORT": str(_u.port or 5432),
+            "CONN_MAX_AGE": 60,
         }
     }
 else:
@@ -167,6 +187,12 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"
+                    if __import__("importlib").util.find_spec("whitenoise")
+                    else "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
 MEDIA_URL = "/media/"
 MEDIA_ROOT = Path(env("MEDIA_ROOT", str(BASE_DIR / "media")))
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024

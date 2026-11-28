@@ -67,7 +67,7 @@ function Profile() {
   const { t } = useT();
   const { data, refetch } = useQuery({ queryKey: ["profile"], queryFn: () => get("/portal/profile/") });
   const [p, setP] = useState(null);
-  useEffect(() => setP(data), [data]);
+  useEffect(() => { setP(data); }, [data]);
   if (!p) return <Loading />;
   const set = (k) => (e) => setP({ ...p, [k]: e.target.value });
   return (

@@ -128,7 +128,7 @@ function SectionForm({ k }) {
   const { can } = useAuth();
   const { data, refetch } = useQuery({ queryKey: ["setting", k], queryFn: () => get(`/settings/${k}/`) });
   const [v, setV] = useState(null);
-  useEffect(() => setV(data), [data]);
+  useEffect(() => { setV(data); }, [data]);
   if (!v) return <Loading />;
   const save = async () => {
     if (k === "business" && v.gstin && !validGstin(v.gstin)) return toast("Shop GSTIN is not valid", "bad");
@@ -163,7 +163,7 @@ function NotifMatrix() {
   const toast = useToast();
   const { data, refetch } = useQuery({ queryKey: ["setting", "notifications"], queryFn: () => get("/settings/notifications/") });
   const [ev, setEv] = useState(null);
-  useEffect(() => setEv(data?.events), [data]);
+  useEffect(() => { setEv(data?.events); }, [data]);
   if (!ev) return <Loading />;
   const chans = ["sms", "email", "whatsapp", "inapp"];
   return (
