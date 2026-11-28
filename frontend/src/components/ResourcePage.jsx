@@ -69,9 +69,7 @@ export default function ResourcePage({ cfg }) {
     const t = setTimeout(() => setDebounced(search), 300);
     return () => clearTimeout(t);
   }, [search]);
-  useEffect(() => {
-    setPage(1);
-  }, [debounced, filters, ordering]);
+  useEffect(() => setPage(1), [debounced, filters, ordering]);
 
   const params = { page, search: debounced, ordering, ...cfg.params, ...filters };
   const key = [cfg.endpoint, params];

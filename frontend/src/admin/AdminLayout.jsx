@@ -143,9 +143,7 @@ export default function AdminLayout() {
   const loc = useLocation();
   const nav = useNavigate();
   const mainRef = useRef(null);
-  useEffect(() => {
-    setMobile(false);
-  }, [loc.pathname]);
+  useEffect(() => setMobile(false), [loc.pathname]);
 
   if (loading) return <div className="center-page"><span className="spin" /></div>;
   if (!user || user.is_customer) return <Navigate to={`/staff/login?next=${encodeURIComponent(loc.pathname)}`} replace />;

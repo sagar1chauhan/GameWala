@@ -1,0 +1,59 @@
+# Render Blueprint – backend API + free Postgres (testing setup). See docs/DEPLOY_VERCEL_RENDER.md
+services:
+  - type: web
+    name: gamewala-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements-render.txt && python manage.py collectstatic --noinput
+    startCommand: >-
+      python manage.py migrate --noinput &&
+      python manage.py setup_gamewala &&
+      if [ "$SEED_DEMO" = "1" ]; then python manage.py seed_demo; fi &&
+      gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    healthCheckPath: /api/health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DB_ENGINE
+        value: postgres
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gamewala-db
+          property: connectionString
+      - key: SERVE_MEDIA
+        value: "1"
+      - key: CELERY_EAGER
+        value: "1"
+      - key: SEED_DEMO
+        value: "1"
+      - key: XAMPP_MARIADB_COMPAT
+        value: "0"
+      - key: SECURE_SSL_REDIRECT   # Render already forces HTTPS at its edge
+        value: "0"
+      # Fill these in the Render dashboard after Vercel gives you the URL:
+      - key: FRONTEND_URL
+        sync: false
+      - key: BACKEND_URL
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      # Email (Brevo HTTPS API – Render free plan blocks SMTP ports)
+      - key: EMAIL_MODE
+        value: LIVE
+      - key: EMAIL_PROVIDER
+        value: brevo
+      - key: EMAIL_API_KEY
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+
+databases:
+  - name: gamewala-db
+    plan: free

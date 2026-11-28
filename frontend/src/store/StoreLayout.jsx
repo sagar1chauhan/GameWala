@@ -55,9 +55,7 @@ export default function StoreLayout() {
   const loc = useLocation();
   const { data: cats } = useQuery({ queryKey: ["cat-tree"], queryFn: () => get("/store/categories/"), staleTime: 10 * 60e3 });
   const { data: pages } = useQuery({ queryKey: ["footer-pages"], queryFn: () => get("/store/pages/"), staleTime: 10 * 60e3 });
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [loc.pathname]);
+  useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
   useEffect(() => {
     document.documentElement.dataset.theme = "dark";
   }, []);

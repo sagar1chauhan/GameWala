@@ -1,0 +1,4 @@
+# Extra packages for hosting on Render (Postgres + static files). Local XAMPP setup does not need these.
+-r requirements.txt
+psycopg[binary]>=3.2,<4
+whitenoise>=6.7,<7
