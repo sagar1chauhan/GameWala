@@ -77,6 +77,7 @@ export async function api(path, { method = "GET", body, params, raw = false, hea
   }
   if (res.status === 204) return null;
   const type = res.headers.get("content-type") || "";
+  const data = type.includes("json") ? await res.json().catch(() => ({})) : await res.text();
   if (res.ok && !type.includes("json")) throw new ApiError("Server se sahi jawab nahi aaya (API route check karein).", 502);
   if (!res.ok) throw new ApiError(errorText(data), res.status, typeof data === "object" ? data : { detail: data });
   return data;
