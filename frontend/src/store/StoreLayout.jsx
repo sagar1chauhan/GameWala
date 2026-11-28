@@ -3,7 +3,7 @@ import { Suspense, useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import Icon, { WhatsAppIcon } from "../components/Icon";
 import { Loading } from "../components/ui";
-import { get } from "../lib/api";
+import { get, rows } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useCart } from "../lib/cart";
 import { money } from "../lib/format";
