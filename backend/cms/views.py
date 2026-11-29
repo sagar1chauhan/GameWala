@@ -1,3 +1,4 @@
+from django.core.validators import RegexValidator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -12,7 +13,7 @@ from core.throttles import PublicThrottle
 from core.uploads import IMAGE_EXT, validate_upload
 from core.viewsets import GWModelViewSet
 
-from .models import FAQ, Banner, ContactMessage, HomeSection, Page, Testimonial
+from .models import FAQ, Banner, ContactMessage, HomeSection, Page, Testimonial, Theme
 
 
 def _abs(request, f):
@@ -104,6 +105,24 @@ class TestimonialViewSet(_ConfigViewSet):
     search_fields = ["name", "text"]
 
 
+HEX = r"^#[0-9a-fA-F]{6}$"
+THEME_COLORS = ["bg", "panel", "line", "text", "muted", "accent", "accent2"]
+
+
+class ThemeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Theme
+        fields = "__all__"
+        extra_kwargs = {k: {"validators": [RegexValidator(HEX, "Use a colour like #8b5cf6")]} for k in THEME_COLORS}
+
+
+class ThemeViewSet(_ConfigViewSet):
+    queryset = Theme.objects.all()
+    serializer_class = ThemeSerializer
+    search_fields = ["name"]
+    ordering = ["sort_order"]
+
+
 class ContactMessageViewSet(_ConfigViewSet):
     queryset = ContactMessage.objects.all()
     serializer_class = simple(ContactMessage)
@@ -184,3 +203,10 @@ def contact(request):
     ContactMessage.objects.create(name=name[:120], phone=phone, email=(d.get("email") or "")[:254],
                                   subject=(d.get("subject") or "")[:150], message=msg[:5000])
     return Response({"ok": True, "message": "Thanks! We will get back to you soon."}, status=201)
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def themes(request):
+    rows = list(Theme.objects.filter(is_active=True).values("id", "name", "mode", "is_default", *THEME_COLORS))
+    return Response(rows)

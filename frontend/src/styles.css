@@ -190,7 +190,8 @@ table.t tbody tr:hover { background: var(--acc-soft); } table.t tr.click { curso
 @media (max-width: 520px) { .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
 .pcard { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; transition: .2s; position: relative; }
 .pcard:hover { transform: translateY(-3px); border-color: var(--line2); box-shadow: var(--shadow); }
-.pcard .img { aspect-ratio: 1; background: var(--bg2); overflow: hidden; } .pcard .img img { width: 100%; height: 100%; object-fit: cover; transition: .3s; }
+.pcard .img { aspect-ratio: 1; overflow: hidden; background: radial-gradient(circle at 50% 60%, var(--acc-soft), transparent 70%), var(--bg2); }
+.pcard .img img { width: 100%; height: 100%; object-fit: contain; padding: 10%; transition: .3s; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .35)); }
 .pcard:hover .img img { transform: scale(1.04); } .pcard .info { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .pcard .name { font-weight: 650; font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em; }
 .price { font-weight: 800; font-size: 17px; } .mrp { color: var(--dim); text-decoration: line-through; font-size: 12.5px; } .off { color: var(--ok); font-weight: 700; font-size: 12.5px; }
@@ -199,9 +200,10 @@ table.t tbody tr:hover { background: var(--acc-soft); } table.t tr.click { curso
 .filters { position: sticky; top: 130px; } .filters h4 { font-size: 12px; text-transform: uppercase; color: var(--dim); letter-spacing: .06em; margin: 14px 0 8px; }
 .pdp { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; } @media (max-width: 900px) { .pdp { grid-template-columns: 1fr; } }
 .gallery .main-img { aspect-ratio: 1; border-radius: 20px; overflow: hidden; background: var(--bg2); border: 1px solid var(--line); cursor: zoom-in; position: relative; }
-.gallery .main-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .2s; }
+.gallery .main-img { background: radial-gradient(circle at 50% 60%, var(--acc-soft), transparent 70%), var(--bg2); }
+.gallery .main-img img { width: 100%; height: 100%; object-fit: contain; padding: 6%; transition: transform .2s; filter: drop-shadow(0 16px 24px rgba(0, 0, 0, .35)); }
 .gallery .thumbs { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; } .gallery .thumbs button { width: 70px; height: 70px; border-radius: 12px; overflow: hidden; border: 2px solid transparent; padding: 0; cursor: pointer; flex: none; background: none; }
-.gallery .thumbs button.on { border-color: var(--acc); } .gallery .thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.gallery .thumbs button.on { border-color: var(--acc); } .gallery .thumbs img { width: 100%; height: 100%; object-fit: contain; padding: 6px; background: var(--bg2); }
 .spec { width: 100%; border-collapse: collapse; } .spec td { padding: 9px 12px; border-bottom: 1px solid var(--line); } .spec td:first-child { color: var(--muted); width: 40%; }
 .hscroll { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 220px); gap: 14px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
 .hscroll > * { scroll-snap-align: start; }
@@ -220,3 +222,7 @@ table.t tbody tr:hover { background: var(--acc-soft); } table.t tr.click { curso
 .auth-card { width: min(440px, 100%); }
 .prose h1, .prose h2 { margin-top: 1.2em; } .prose li { margin: .3em 0; }
 .cat-art { width: 100%; aspect-ratio: 1; display: grid; place-items: center; background: linear-gradient(135deg, #1e1b4b, #0e7490); color: #fff; font-weight: 800; font-size: 20px; }
+
+/* ---------- store theme picker */
+.theme-select { height: 30px; width: auto; max-width: 160px; padding: 0 8px; font-size: 12.5px; border-radius: 8px; cursor: pointer; }
+@media (max-width: 720px) { .theme-select { max-width: 110px; } }
