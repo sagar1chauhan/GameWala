@@ -226,3 +226,183 @@ table.t tbody tr:hover { background: var(--acc-soft); } table.t tr.click { curso
 /* ---------- store theme picker */
 .theme-select { height: 30px; width: auto; max-width: 160px; padding: 0 8px; font-size: 12.5px; border-radius: 8px; cursor: pointer; }
 @media (max-width: 720px) { .theme-select { max-width: 110px; } }
+
+/* ============================================================
+   STITCH AI ENHANCEMENTS – GAMEWALA MODERN HOME SYSTEM
+============================================================ */
+.stitch-home { display: flex; flex-direction: column; gap: 40px; }
+.stitch-section { margin-top: 10px; }
+.stitch-sec-title { font-size: clamp(1.4rem, 2.2vw, 1.85rem); font-weight: 850; letter-spacing: -0.02em; margin: 4px 0 0; text-transform: uppercase; }
+.stitch-badge-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--acc2); display: inline-block; margin-bottom: 2px; }
+
+/* Hero */
+.stitch-hero { position: relative; width: 100%; }
+.stitch-hero-card {
+  display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 32px; align-items: center;
+  background: radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.14), transparent 50%),
+              radial-gradient(circle at 85% 80%, rgba(34, 211, 238, 0.1), transparent 50%),
+              var(--panel);
+  border: 1px solid var(--line2); border-radius: 28px; padding: 42px 48px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+}
+.stitch-hero-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 60%);
+}
+@media (max-width: 960px) {
+  .stitch-hero-card { grid-template-columns: 1fr; padding: 28px 24px; gap: 24px; }
+}
+.ok-pill { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); font-size: 11px; font-weight: 750; }
+.soft-pill { background: rgba(255, 255, 255, 0.06); color: var(--muted); border: 1px solid var(--line2); font-size: 11px; font-weight: 650; }
+.stitch-hero-title { font-size: clamp(2.2rem, 4vw, 3.4rem); font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; margin: 12px 0; }
+.stitch-hero-accent { background: linear-gradient(135deg, #a78bfa, #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stitch-hero-sub { color: var(--muted); font-size: 15px; line-height: 1.55; max-width: 580px; margin-bottom: 20px; }
+.stitch-hero-bullets { display: flex; flex-wrap: wrap; gap: 14px 22px; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 28px; }
+.bullet-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--acc2); margin-right: 6px; vertical-align: middle; }
+.stitch-hero-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.stitch-btn-glow {
+  background: var(--grad); border: 0; color: #fff; font-weight: 750; letter-spacing: 0.02em;
+  box-shadow: 0 10px 25px -4px rgba(139, 92, 246, 0.5), 0 0 20px rgba(34, 211, 238, 0.25);
+  transition: all 0.2s ease;
+}
+.stitch-btn-glow:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -4px rgba(139, 92, 246, 0.7); }
+.stitch-btn-outline {
+  border: 1px solid var(--line2); background: rgba(255, 255, 255, 0.03); color: var(--text); font-weight: 700;
+  backdrop-filter: blur(8px);
+}
+.stitch-btn-outline:hover { background: rgba(255, 255, 255, 0.08); border-color: var(--acc); color: #fff; }
+.stitch-hero-footer-note { margin-top: 24px; font-size: 12px; color: #fbbf24; font-weight: 600; }
+
+.stitch-hero-visual { position: relative; display: flex; justify-content: center; align-items: center; }
+.stitch-visual-glow {
+  position: absolute; width: 280px; height: 280px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.35) 0%, rgba(34, 211, 238, 0.15) 50%, transparent 70%);
+  filter: blur(40px); pointer-events: none;
+}
+.stitch-visual-imgbox {
+  width: 100%; max-width: 440px; aspect-ratio: 16/10; border-radius: 20px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+  background: #060810; position: relative;
+}
+.stitch-visual-imgbox img { width: 100%; height: 100%; object-fit: cover; }
+.stitch-visual-floating-card {
+  position: absolute; bottom: -16px; right: 8px; left: 8px; max-width: 380px; margin: 0 auto;
+  background: rgba(20, 24, 38, 0.88); backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; padding: 10px 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* Category Grid */
+.stitch-cat-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 16px;
+}
+.stitch-cat-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 20px;
+  display: flex; flex-direction: column; transition: all 0.25s ease; position: relative; overflow: hidden;
+}
+.stitch-cat-card:hover {
+  transform: translateY(-4px); border-color: var(--line2); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+}
+.stitch-cat-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.stitch-cat-icon {
+  width: 44px; height: 44px; border-radius: 12px; background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line); display: grid; place-items: center; font-size: 22px;
+}
+.stitch-cat-icon img { width: 30px; height: 30px; object-fit: contain; }
+.stitch-cat-pill { font-size: 11px; font-weight: 750; color: var(--muted); background: var(--bg2); padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line2); }
+.stitch-cat-name { font-size: 16px; font-weight: 800; margin: 0 0 4px; }
+.stitch-cat-desc { font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.4; }
+
+/* Rapid Liquidation Deals */
+.stitch-deals-wrap {
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.05) 0%, rgba(20, 24, 38, 0.4) 100%);
+  border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 24px; padding: 24px;
+}
+.stitch-deals-header {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px;
+}
+.stitch-countdown-holder {
+  display: flex; align-items: center; gap: 10px; background: var(--bg2);
+  border: 1px solid var(--line2); padding: 6px 14px; border-radius: 14px;
+}
+.stitch-countdown-box { display: flex; align-items: center; gap: 6px; font-weight: 900; color: #ef4444; }
+.stitch-cd-col { display: flex; flex-direction: column; align-items: center; }
+.stitch-cd-num { font-size: 16px; line-height: 1; font-family: ui-monospace, Consolas, monospace; }
+.stitch-cd-lbl { font-size: 8px; color: var(--dim); letter-spacing: 0.05em; font-weight: 700; margin-top: 2px; }
+.stitch-offer-banner {
+  display: flex; justify-content: space-between; align-items: center; background: rgba(139, 92, 246, 0.12);
+  border: 1px dashed rgba(139, 92, 246, 0.4); border-radius: 14px; padding: 12px 18px; margin-bottom: 18px;
+}
+
+/* 3-Way Ecosystem CTA */
+.stitch-cta-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px;
+}
+@media (max-width: 900px) { .stitch-cta-grid { grid-template-columns: 1fr; } }
+.stitch-cta-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 26px;
+  display: flex; flex-direction: column; transition: all 0.25s ease; position: relative;
+}
+.stitch-cta-card:hover { transform: translateY(-4px); border-color: var(--line2); box-shadow: var(--shadow); }
+.stitch-cta-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.stitch-cta-icon {
+  width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 22px;
+}
+.stitch-cta-icon.violet { background: rgba(139, 92, 246, 0.16); border: 1px solid rgba(139, 92, 246, 0.4); }
+.stitch-cta-icon.cyan { background: rgba(34, 211, 238, 0.16); border: 1px solid rgba(34, 211, 238, 0.4); }
+.stitch-cta-icon.green { background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.4); }
+.stitch-cta-subbadge { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.stitch-cta-metric {
+  display: flex; justify-content: space-between; background: var(--bg2); border: 1px solid var(--line);
+  border-radius: 12px; padding: 10px 14px; margin: 18px 0; font-size: 13px;
+}
+.stitch-btn-sub {
+  margin-top: auto; font-size: 12px; font-weight: 750; letter-spacing: 0.04em; border-radius: 10px;
+}
+
+/* Trust Strip */
+.stitch-trust-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
+}
+@media (max-width: 900px) { .stitch-trust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) { .stitch-trust-grid { grid-template-columns: 1fr; } }
+.stitch-trust-card {
+  display: flex; align-items: center; gap: 14px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 18px; padding: 16px 18px;
+}
+.stitch-trust-icon {
+  width: 42px; height: 42px; border-radius: 12px; background: var(--bg2); border: 1px solid var(--line2);
+  display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+}
+
+/* Reviews */
+.stitch-review-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.stitch-review-stars { color: #fbbf24; font-size: 16px; margin-bottom: 10px; letter-spacing: 2px; }
+.stitch-review-text { font-size: 13.5px; line-height: 1.5; color: var(--text); margin-bottom: 16px; }
+.stitch-reviewer { display: flex; align-items: center; gap: 12px; }
+.stitch-avatar {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--grad); color: #fff;
+  font-weight: 800; display: grid; place-items: center; font-size: 14px;
+}
+
+/* Brands & Lounge */
+.stitch-brand-pill {
+  padding: 8px 18px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line);
+  font-size: 13px; font-weight: 700; color: var(--muted); transition: 0.2s;
+}
+.stitch-brand-pill:hover { border-color: var(--acc); color: var(--text); background: var(--acc-soft); }
+
+.stitch-lounge-banner {
+  display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 30px; align-items: center;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.12), rgba(34, 211, 238, 0.08)), var(--panel);
+  border: 1px solid var(--line2); border-radius: 28px; padding: 36px; box-shadow: var(--shadow);
+}
+@media (max-width: 900px) { .stitch-lounge-banner { grid-template-columns: 1fr; padding: 24px; } }
+.stitch-lounge-content h2 { font-size: clamp(1.5rem, 2.8vw, 2.2rem); font-weight: 850; margin: 10px 0; }
+.stitch-lounge-stats { gap: 28px; margin: 20px 0; }
+.stitch-lounge-stats .v { font-size: 26px; font-weight: 900; color: var(--text); display: block; }
+.stitch-lounge-stats .l { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.stitch-lounge-map { width: 100%; height: 260px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--bg2); }
+.stitch-map-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; text-align: center; }
