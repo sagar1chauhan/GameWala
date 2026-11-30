@@ -98,7 +98,7 @@ export function Account() {
   return (
     <div>
       <div className="section-head"><div><h1>My account</h1><div className="muted">{user.phone}</div></div>
-        <div className="row"><Link to="/repair" className="btn">Book repair</Link><Link to="/account/return" className="btn">Return an item</Link>
+        <div className="row"><Link to="/repair" className="btn">Book repair</Link><Link to="/account/return" className="btn">Return an item</Link><Link to="/sell" className="btn">Sell to us</Link>
           <Button variant="ghost" icon="logout" onClick={async () => { await logout(); qc.clear(); nav("/"); }}>Log out</Button></div></div>
       <Tabs value={tab} onChange={setTab} tabs={[["orders", "Orders"], ["invoices", "Invoices"], ["repairs", "Repairs"], ["returns", "Returns"], ["exchanges", "Exchanges"], ["sell", "Sell-to-us"], ["warranty", "Warranty"], ["wishlist", "Wishlist"], ["profile", "Profile & GST"]]} />
       {isLoading ? <Loading /> : <>
@@ -123,14 +123,73 @@ function RequireCustomer({ children, next }) {
   return children;
 }
 
+const PHOTO_SLOTS = [
+  ["photo_1", "Photo 1 (Front view)"],
+  ["photo_2", "Photo 2 (Top view)"],
+  ["photo_3", "Photo 3 (Bottom view)"],
+  ["photo_4", "Photo 4 (Left side)"],
+  ["photo_5", "Photo 5 (Right side)"],
+  ["photo_6", "Photo 6 (Inside / Ports)"]
+];
+
 function Photos({ files, setFiles, required }) {
-  return <div className="field"><label>Photos {required && <span style={{ color: "var(--bad)" }}>*</span>}</label><input type="file" accept="image/*" multiple onChange={(e) => setFiles([...e.target.files].slice(0, 6))} />{files.length > 0 && <span className="small muted">{files.length} selected</span>}</div>;
+  const pick = (idx) => (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const next = [...files];
+      next[idx] = file;
+      setFiles(next);
+    }
+    e.target.value = "";
+  };
+  const remove = (idx) => {
+    const next = [...files];
+    delete next[idx];
+    setFiles(next);
+  };
+  const count = files.filter(Boolean).length;
+
+  return (
+    <div className="field">
+      <div className="row between" style={{ marginBottom: 6 }}>
+        <label style={{ margin: 0, fontWeight: 700 }}>
+          Product photos (0 to 6) {required && <span style={{ color: "var(--bad)" }}>*</span>}
+        </label>
+        <span className="small muted">{count}/6 selected</span>
+      </div>
+      <div className="grid g3">
+        {PHOTO_SLOTS.map(([key, label], idx) => {
+          const file = files[idx];
+          const preview = file ? URL.createObjectURL(file) : null;
+          return (
+            <div key={key} className="field">
+              <label style={{ fontSize: 12 }}>{label}</label>
+              <label style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 110, border: "1px dashed var(--line2)", borderRadius: 10, background: "var(--bg2)", cursor: "pointer", overflow: "hidden", position: "relative" }}>
+                {preview ? (
+                  <img src={preview} alt={label} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                ) : (
+                  <span className="small muted">+ Upload</span>
+                )}
+                <input type="file" accept="image/*" hidden onChange={pick(idx)} />
+              </label>
+              {file && (
+                <button type="button" className="btn ghost sm" style={{ marginTop: 4, height: 26, fontSize: 11 }} onClick={() => remove(idx)}>
+                  Remove
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 async function submitForm(url, data, files) {
   const fd = new FormData();
   Object.entries(data).forEach(([k, v]) => v !== undefined && v !== null && fd.append(k, v));
-  files.forEach((f) => fd.append("photos", f));
+  const validFiles = Array.isArray(files) ? files.filter(Boolean) : [];
+  validFiles.forEach((f) => fd.append("photos", f));
   return post(url, fd);
 }
 
@@ -233,7 +292,7 @@ export function SellRequest() {
           <Check label="I have the original bill" checked={f.has_bill} onChange={(v) => setF({ ...f, has_bill: v })} />
           <Check label="I need courier pickup" checked={f.pickup_needed} onChange={(v) => setF({ ...f, pickup_needed: v })} />
           <Photos files={files} setFiles={setFiles} required />
-          <div><Button variant="primary" onClick={async () => { if (!f.item_name || !files.length) return toast("Item name and at least one photo are required", "bad"); try { setRes(await submitForm("/portal/sell/", f, files)); } catch (e) { toast(e.message, "bad"); } }}>Get an offer</Button></div>
+          <div><Button variant="primary" onClick={async () => { const validCount = files.filter(Boolean).length; if (!f.item_name || !validCount) return toast("Item name and at least one photo are required", "bad"); try { setRes(await submitForm("/portal/sell/", f, files)); } catch (e) { toast(e.message, "bad"); } }}>Get an offer</Button></div>
         </div>
       </RequireCustomer>
     </div>

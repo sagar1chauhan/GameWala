@@ -179,12 +179,58 @@ export function ReturnNew() {
   );
 }
 
+const SELL_VIEWS = [
+  ["photo_1", "Photo 1 (Front view)"],
+  ["photo_2", "Photo 2 (Top view)"],
+  ["photo_3", "Photo 3 (Bottom view)"],
+  ["photo_4", "Photo 4 (Left side)"],
+  ["photo_5", "Photo 5 (Right side)"],
+  ["photo_6", "Photo 6 (Inside / Ports)"]
+];
+
+function PhotoSlots({ photos, setPhotos }) {
+  const pick = (key) => (e) => {
+    const file = e.target.files?.[0];
+    if (file) setPhotos({ ...photos, [key]: { file, url: URL.createObjectURL(file) } });
+    e.target.value = "";
+  };
+  const count = Object.values(photos).filter(Boolean).length;
+  return (
+    <div>
+      <div className="small bold" style={{ marginBottom: 8 }}>
+        Product photos (0 to 6) — <span className="muted">{count}/6 uploaded</span>
+      </div>
+      <div className="grid g3">
+        {SELL_VIEWS.map(([key, label]) => (
+          <div key={key} className="field">
+            <label style={{ fontSize: 12 }}>{label}</label>
+            <label style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 110, border: "1px dashed var(--line2)", borderRadius: 10, background: "var(--bg2)", cursor: "pointer", overflow: "hidden", position: "relative" }}>
+              {photos[key] ? (
+                <img src={photos[key].url} alt={label} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              ) : (
+                <span className="small muted">+ Upload</span>
+              )}
+              <input type="file" accept="image/*" hidden onChange={pick(key)} />
+            </label>
+            {photos[key] && (
+              <button type="button" className="btn ghost sm" style={{ marginTop: 4, height: 26, fontSize: 11 }} onClick={() => setPhotos({ ...photos, [key]: null })}>
+                Remove
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function SimpleNew({ kind }) {
   const nav = useNavigate();
   const toast = useToast();
   const [cust, setCust] = useState(null);
   const [f, setF] = useState(kind === "exchanges" ? { old_device: "", old_serial: "", old_condition: "", old_accessories: "", target_product: null, target_description: "", customer_expectation: "" }
     : { item_name: "", brand: "", model: "", serial: "", condition: "good", accessories: "", description: "", expected_price: "" });
+  const [photos, setPhotos] = useState({});
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const submit = async () => {
     if (!cust) return toast("Choose the customer", "bad");
@@ -192,6 +238,15 @@ export function SimpleNew({ kind }) {
       const body = { ...f, customer: cust.id };
       Object.keys(body).forEach((k) => body[k] === "" && ["customer_expectation", "expected_price"].includes(k) && (body[k] = null));
       const r = await post(KINDS[kind].endpoint, body);
+      if (kind === "sell-requests") {
+        for (const [key, label] of SELL_VIEWS) {
+          if (!photos[key]) continue;
+          const fd = new FormData();
+          fd.append("file", photos[key].file);
+          fd.append("caption", label);
+          try { await post(`${KINDS[kind].endpoint}${r.id}/attachments/`, fd); } catch (er) { toast(`${label}: ${er.message}`, "bad"); }
+        }
+      }
       toast("Created");
       nav(`/admin/${kind}/${r.id}`);
     } catch (e) {
@@ -218,6 +273,7 @@ export function SimpleNew({ kind }) {
             <Select label="Condition" value={f.condition} onChange={set("condition")} options={[["like_new", "Like new"], ["good", "Good"], ["fair", "Fair"], ["faulty", "Faulty"]]} />
             <Input label="Expected price (₹)" type="number" value={f.expected_price} onChange={set("expected_price")} />
             <div style={{ gridColumn: "1/-1" }}><Textarea label="Description" value={f.description} onChange={set("description")} /></div>
+            <div style={{ gridColumn: "1/-1" }}><PhotoSlots photos={photos} setPhotos={setPhotos} /></div>
           </div>
         )}
         <div><Button variant="primary" onClick={submit}>Create</Button></div>
