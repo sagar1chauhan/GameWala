@@ -88,31 +88,3 @@ class ContactMessage(TimeStampedModel):
 
     class Meta:
         ordering = ["-id"]
-
-
-class Theme(TimeStampedModel):
-    """Store colour theme. Customers pick one from the header dropdown; admin adds / edits / deletes."""
-    MODES = [("dark", "Dark"), ("light", "Light")]
-    name = models.CharField(max_length=60)
-    mode = models.CharField(max_length=5, choices=MODES, default="dark")
-    bg = models.CharField("Page background", max_length=9, default="#0b0d14")
-    panel = models.CharField("Card background", max_length=9, default="#141826")
-    line = models.CharField("Border", max_length=9, default="#262c40")
-    text = models.CharField("Text", max_length=9, default="#e8eaf3")
-    muted = models.CharField("Secondary text", max_length=9, default="#9aa3bd")
-    accent = models.CharField("Accent 1", max_length=9, default="#8b5cf6")
-    accent2 = models.CharField("Accent 2", max_length=9, default="#22d3ee")
-    is_default = models.BooleanField(default=False, help_text="Shown to customers who have not chosen a theme")
-    is_active = models.BooleanField(default=True)
-    sort_order = models.IntegerField(default=0)
-
-    class Meta:
-        ordering = ["sort_order", "id"]
-
-    def __str__(self):
-        return self.name
-
-    def save(self, *args, **kwargs):
-        super().save(*args, **kwargs)
-        if self.is_default:
-            Theme.objects.exclude(pk=self.pk).filter(is_default=True).update(is_default=False)

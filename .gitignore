@@ -1,3 +1,4 @@
+.env
 *.pyc
 __pycache__/
 venv/
@@ -13,4 +14,3 @@ attendance-bridge/queue.sqlite3
 *.log
 gamewala-project.zip
 .pytest_cache/
-config.bat

@@ -206,7 +206,7 @@ export function Website() {
   const toast = useToast();
   return (
     <div>
-      <Tabs value={tab} onChange={setTab} tabs={[["banners", "Banners"], ["sections", "Homepage sections"], ["pages", "Pages & policies"], ["faqs", "FAQ"], ["testimonials", "Testimonials"], ["messages", "Contact inbox"], ["themes", "Themes"]]} />
+      <Tabs value={tab} onChange={setTab} tabs={[["banners", "Banners"], ["sections", "Homepage sections"], ["pages", "Pages & policies"], ["faqs", "FAQ"], ["testimonials", "Testimonials"], ["messages", "Contact inbox"]]} />
       {tab === "banners" && <ResourcePage key="b" cfg={{ title: "Banners", module: "cms", endpoint: "/cms/banners/", singular: "banner",
         columns: [{ key: "image_url", label: "", render: (r) => (r.image_url ? <img src={r.image_url} alt="" style={{ width: 120, height: 48, objectFit: "cover", borderRadius: 8 }} /> : <span className="dim">no image</span>) },
           { key: "title", label: "Title" }, { key: "position", label: "Position", badge: true }, { key: "sort_order", label: "Order" }, { key: "is_active", label: "Active", bool: true }],
@@ -239,18 +239,6 @@ export function Website() {
         columns: [{ key: "created_at", label: "When", datetime: true }, { key: "name", label: "Name" }, { key: "phone", label: "Phone" }, { key: "subject", label: "Subject" }, { key: "message", label: "Message" }, { key: "status", label: "Status", badge: true }],
         filters: [{ name: "status", label: "Status", options: ["new", "replied", "closed"] }],
         fields: [{ name: "status", label: "Status", type: "select", options: ["new", "replied", "closed"] }, { name: "notes", label: "Internal notes", type: "textarea" }, { name: "message", label: "Message", type: "textarea", readOnly: true }] }} />}
-      {tab === "themes" && <ResourcePage key="th" cfg={{ title: "Store themes", module: "cms", endpoint: "/cms/themes/", singular: "theme", export: false,
-        intro: <div className="alert info small mb">Customers choose a theme from the header dropdown. The default theme is shown until they choose. Keep text readable on the background.</div>,
-        columns: [{ key: "preview", label: "Preview", render: (r) => <div style={{ display: "flex", alignItems: "center", gap: 8, background: r.bg, border: `1px solid ${r.line}`, borderRadius: 10, padding: "6px 10px", width: 170 }}>
-            <span style={{ background: r.panel, color: r.text, borderRadius: 6, padding: "2px 8px", fontSize: 12 }}>Aa</span>
-            <span style={{ background: `linear-gradient(135deg, ${r.accent}, ${r.accent2})`, borderRadius: 6, width: 54, height: 18 }} /></div> },
-          { key: "name", label: "Name" }, { key: "mode", label: "Mode", badge: true }, { key: "sort_order", label: "Order" }, { key: "is_default", label: "Default", bool: true }, { key: "is_active", label: "Active", bool: true }],
-        fields: [{ name: "name", label: "Name", required: true }, { name: "mode", label: "Mode", type: "select", options: [["dark", "Dark"], ["light", "Light"]], default: "dark" },
-          { name: "bg", label: "Page background", type: "color", default: "#0b0d14" }, { name: "panel", label: "Card background", type: "color", default: "#141826" },
-          { name: "line", label: "Border", type: "color", default: "#262c40" }, { name: "text", label: "Text", type: "color", default: "#e8eaf3" },
-          { name: "muted", label: "Secondary text", type: "color", default: "#9aa3bd" }, { name: "accent", label: "Accent 1 (buttons)", type: "color", default: "#8b5cf6" },
-          { name: "accent2", label: "Accent 2 (gradient end)", type: "color", default: "#22d3ee" }, { name: "sort_order", label: "Order", type: "number", default: 0 },
-          { name: "is_default", label: "Default theme", type: "checkbox", default: false }, { name: "is_active", label: "Active", type: "checkbox", default: true }] }} />}
     </div>
   );
 }

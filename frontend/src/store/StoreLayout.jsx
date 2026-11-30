@@ -9,7 +9,6 @@ import { useCart } from "../lib/cart";
 import { money } from "../lib/format";
 import { useT } from "../lib/i18n";
 import { useSite, waLink } from "../lib/site";
-import { ThemePicker, useStoreThemes } from "../lib/theme";
 
 export function WhatsAppFab({ text = "Hi GameWala, I need help" }) {
   const { business } = useSite();
@@ -57,7 +56,9 @@ export default function StoreLayout() {
   const { data: cats } = useQuery({ queryKey: ["cat-tree"], queryFn: () => get("/store/categories/"), staleTime: 10 * 60e3 });
   const { data: pages } = useQuery({ queryKey: ["footer-pages"], queryFn: () => get("/store/pages/"), staleTime: 10 * 60e3 });
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
-  const theme = useStoreThemes();
+  useEffect(() => {
+    document.documentElement.dataset.theme = "dark";
+  }, []);
   const socials = business.socials || {};
   return (
     <div className="store">
@@ -70,7 +71,6 @@ export default function StoreLayout() {
             </Link>
             <Search />
             <div className="row nowrap" style={{ gap: 4 }}>
-              <ThemePicker {...theme} />
               <button className="btn ghost sm hide-sm" onClick={toggle} aria-label="Change language">{t("lang")}</button>
               <Link to="/track" className="btn ghost sm hide-sm"><Icon name="truck" size={16} />{t("track").split(" /")[0]}</Link>
               <Link to={user?.is_customer ? "/account" : "/login"} className="btn ghost sm" aria-label={t("account")}><Icon name="user" size={17} /><span className="hide-sm">{user?.is_customer ? t("account") : t("login")}</span></Link>
@@ -78,7 +78,7 @@ export default function StoreLayout() {
             </div>
           </div>
           <nav className="nav" aria-label="Categories">
-            {rows(cats).filter((c) => c.show_in_menu).map((c) => (
+            {(cats || []).filter((c) => c.show_in_menu).map((c) => (
               <div key={c.slug}>
                 <Link to={`/category/${c.slug}`} className="top-link">{c.name}</Link>
                 {c.children.length > 0 && <div className="mega">{c.children.map((k) => <Link key={k.slug} to={`/category/${k.slug}`}>{k.name}</Link>)}</div>}
@@ -104,7 +104,7 @@ export default function StoreLayout() {
               <p className="small"><a href={`tel:${business.phone}`} style={{ display: "inline" }}>📞 {business.phone}</a> · <a href={`mailto:${business.email}`} style={{ display: "inline" }}>{business.email}</a></p>
               <p className="small muted">{business.business_hours}</p>
             </div>
-            <div><h4>Shop</h4>{rows(cats).slice(0, 7).map((c) => <Link key={c.slug} to={`/category/${c.slug}`}>{c.name}</Link>)}</div>
+            <div><h4>Shop</h4>{(cats || []).slice(0, 7).map((c) => <Link key={c.slug} to={`/category/${c.slug}`}>{c.name}</Link>)}</div>
             <div><h4>Help</h4><Link to="/track">Track order / repair</Link><Link to="/repair">Book a repair</Link><Link to="/exchange">Upgrade / exchange</Link><Link to="/sell">Sell to us</Link><Link to="/faq">FAQ</Link><Link to="/contact">Contact us</Link>
               {(pages || []).map((p) => <Link key={p.slug} to={`/page/${p.slug}`}>{p.title}</Link>)}</div>
             <div><h4>Visit us</h4>{business.map_embed_url && <iframe title="Shop location" src={business.map_embed_url} style={{ width: "100%", height: 160, border: 0, borderRadius: 12 }} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />}
