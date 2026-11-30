@@ -116,6 +116,15 @@ def wishlist(request):
     return Response(_cards(request, public_products().filter(id__in=ids)))
 
 
+def _offer_link(kind, obj):
+    """Same signed link the SMS / email carries, so the customer can answer from My account."""
+    if obj.status != "offer_sent":
+        return ""
+    from django.core import signing
+
+    return f"/offer/{kind}/{signing.dumps({'k': kind, 'id': obj.pk}, salt='offer')}"
+
+
 @api_view(["GET"])
 @permission_classes([IsCustomerUser])
 def overview(request):
@@ -137,9 +146,11 @@ def overview(request):
         "returns": [{"id": r.id, "ref": r.rma_no, "product": r.product_name, "status": r.status, "status_label": r.get_status_display(),
                      "message": r.public_message_for(r.status), "created_at": r.created_at} for r in ReturnRequest.objects.filter(customer=c)[:50]],
         "exchanges": [{"id": r.id, "ref": r.ex_no, "old": r.old_device, "status": r.status, "status_label": r.get_status_display(),
-                       "offered_value": r.offered_value, "message": r.public_message_for(r.status)} for r in ExchangeRequest.objects.filter(customer=c)[:50]],
+                       "offered_value": r.offered_value, "message": r.public_message_for(r.status),
+                       "offer_link": _offer_link("exchange", r)} for r in ExchangeRequest.objects.filter(customer=c)[:50]],
         "sell_requests": [{"id": r.id, "ref": r.sr_no, "item": r.item_name, "status": r.status, "status_label": r.get_status_display(),
-                           "offer_price": r.offer_price, "message": r.public_message_for(r.status)} for r in SellRequest.objects.filter(customer=c)[:50]],
+                           "offer_price": r.offer_price, "message": r.public_message_for(r.status),
+                           "offer_link": _offer_link("sell", r)} for r in SellRequest.objects.filter(customer=c)[:50]],
         "warranties": list(WarrantyRecord.objects.filter(customer=c, void=False).values("product_name", "serial", "start_date", "end_date")[:50]),
     })
 

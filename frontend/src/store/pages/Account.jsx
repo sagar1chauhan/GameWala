@@ -54,6 +54,7 @@ function Requests({ items, kind, title }) {
           {r.message && <div>{r.message}</div>}
           {r.expected && <div className="small">Expected by <b>{date(r.expected)}</b></div>}
           {r.offered_value && <div className="small">Offer: <b>{money(r.offered_value)}</b></div>}{r.offer_price && <div className="small">Offer: <b>{money(r.offer_price)}</b></div>}
+          {r.offer_link && <div className="row" style={{ gap: 8 }}><Link to={r.offer_link} className="btn primary sm">Accept or reject offer</Link><span className="small muted">Respond within 10 days</span></div>}
           <Button size="sm" variant="ghost" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? "Hide" : "Show"} timeline</Button>
           {open === r.id && <Timeline items={tl || []} />}
         </div>
