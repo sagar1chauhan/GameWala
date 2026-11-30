@@ -1,5 +1,5 @@
 from django.core.validators import RegexValidator
-from django.db.models import Q
+from django.db.models import Avg, Count, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import serializers
@@ -149,7 +149,10 @@ def home(request):
         elif s.type == "category_tiles":
             ids = (s.config or {}).get("category_ids")
             cats = Category.objects.filter(is_active=True, parent__isnull=True) if not ids else Category.objects.filter(id__in=ids)
-            item["categories"] = [{"name": c.name, "slug": c.slug, "icon": c.icon, "image": _abs(request, c.image)} for c in cats[:12]]
+            item["categories"] = [{"name": c.name, "slug": c.slug, "icon": c.icon, "image": _abs(request, c.image),
+                                   "description": c.description,
+                                   "in_stock": public_products().filter(Q(category=c) | Q(category__parent=c), stock_qty__gt=0).count()}
+                                  for c in cats[:12]]
         elif s.type == "featured":
             item["products"] = _cards(request, public_products().filter(is_featured=True)[:limit])
         elif s.type == "new":
@@ -164,7 +167,11 @@ def home(request):
         elif s.type == "brands":
             item["brands"] = [{"name": b.name, "slug": b.slug, "logo": _abs(request, b.logo)} for b in Brand.objects.filter(is_active=True)[:20]]
         elif s.type == "testimonials":
-            item["testimonials"] = list(Testimonial.objects.filter(is_active=True).values("name", "text", "rating", "location")[:10])
+            active = Testimonial.objects.filter(is_active=True)
+            item["testimonials"] = list(active.values("name", "text", "rating", "location")[:10])
+            agg = active.aggregate(avg=Avg("rating"), n=Count("id"))
+            item["rating_avg"] = round(float(agg["avg"]), 1) if agg["avg"] else None
+            item["rating_count"] = agg["n"]
         sections.append(item)
     return Response({"sections": sections})
 

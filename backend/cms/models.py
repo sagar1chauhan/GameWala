@@ -29,7 +29,7 @@ class HomeSection(TimeStampedModel):
     TYPES = [("hero", "Hero banners"), ("category_tiles", "Category tiles"), ("featured", "Featured products"),
              ("deals", "Deals with countdown"), ("trust", "Trust badges"), ("brands", "Brand strip"),
              ("testimonials", "Testimonials"), ("collection", "Product collection"), ("new", "New arrivals"),
-             ("sell_cta", "Sell / Exchange call to action")]
+             ("sell_cta", "Sell / Exchange call to action"), ("store_visit", "Visit our store")]
     type = models.CharField(max_length=20, choices=TYPES)
     title = models.CharField(max_length=150, blank=True)
     subtitle = models.CharField(max_length=255, blank=True)

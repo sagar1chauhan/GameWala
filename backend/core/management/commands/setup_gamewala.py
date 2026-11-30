@@ -38,6 +38,9 @@ class Command(BaseCommand):
                                             ("sell_cta", "Sell or upgrade your console"), ("brands", "Top brands"),
                                             ("testimonials", "What gamers say")]):
                 HomeSection.objects.create(type=t, title=title, sort_order=i)
+        if not HomeSection.objects.filter(type="store_visit").exists():
+            # Added in Nov 2026. To hide it, switch "Active" off in Admin → Website (do not delete; setup re-adds it).
+            HomeSection.objects.create(type="store_visit", title="Visit the GameWala store", sort_order=99)
         pages = {
             "about-us": ("About GameWala", "# Indore's gaming destination\nGameWala on MG Road, Indore sells new and pre-owned consoles, games and accessories, and repairs PlayStation, Xbox and Nintendo devices.\n\nEdit this page from Admin → Website → Pages."),
             "return-policy": ("Return & refund policy", "# Returns\nPlease replace this text with your return policy (Admin → Website → Pages)."),

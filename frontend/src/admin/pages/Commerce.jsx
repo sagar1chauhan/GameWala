@@ -218,8 +218,9 @@ export function Website() {
           {["image", "mobile_image"].map((fld) => <div key={fld} className="field"><label>{fld === "image" ? "Desktop image (1600×640)" : "Mobile image (optional)"}</label>
             <input type="file" accept="image/*" onChange={async (e) => { const fd = new FormData(); fd.append("file", e.target.files[0]); fd.append("field", fld); try { await post(`/cms/banners/${row.id}/upload/`, fd); toast("Uploaded"); qc.invalidateQueries({ queryKey: ["/cms/banners/"] }); } catch (er) { toast(er.message, "bad"); } }} /></div>)}</div> }} />}
       {tab === "sections" && <ResourcePage key="s" cfg={{ title: "Homepage sections", module: "cms", endpoint: "/cms/sections/", singular: "section", export: false,
+        intro: <SectionHelp />,
         columns: [{ key: "sort_order", label: "Order" }, { key: "type", label: "Type", badge: true }, { key: "title", label: "Title" }, { key: "is_active", label: "Active", bool: true }],
-        fields: [{ name: "type", label: "Type", type: "select", required: true, options: [["hero", "Hero banners"], ["category_tiles", "Category tiles"], ["featured", "Featured products"], ["deals", "Deals + countdown"], ["trust", "Trust badges"], ["brands", "Brand strip"], ["testimonials", "Testimonials"], ["collection", "Collection"], ["new", "New arrivals"], ["sell_cta", "Sell/Exchange banner"]] },
+        fields: [{ name: "type", label: "Type", type: "select", required: true, options: [["hero", "Hero banners"], ["category_tiles", "Category tiles"], ["featured", "Featured products"], ["deals", "Deals + countdown"], ["trust", "Trust badges"], ["brands", "Brand strip"], ["testimonials", "Testimonials"], ["collection", "Collection"], ["new", "New arrivals"], ["sell_cta", "Sell/Exchange banner"], ["store_visit", "Visit our store"]] },
           { name: "title", label: "Title" }, { name: "subtitle", label: "Subtitle" }, { name: "sort_order", label: "Order", type: "number", default: 0 },
           { name: "config", label: 'Config JSON e.g. {"limit": 8, "collection": "ps5-bundles"}', type: "json", default: {} }, { name: "is_active", label: "Active", type: "checkbox", default: true }] }} />}
       {tab === "pages" && <ResourcePage key="p" cfg={{ title: "Pages & policies", module: "cms", endpoint: "/cms/pages/", singular: "page",
@@ -252,6 +253,34 @@ export function Website() {
           { name: "accent2", label: "Accent 2 (gradient end)", type: "color", default: "#22d3ee" }, { name: "sort_order", label: "Order", type: "number", default: 0 },
           { name: "is_default", label: "Default theme", type: "checkbox", default: false }, { name: "is_active", label: "Active", type: "checkbox", default: true }] }} />}
     </div>
+  );
+}
+
+const SECTION_EXAMPLES = {
+  "All sections": { label: "SMALL LABEL ABOVE THE HEADING", hi: { label: "हिंदी लेबल", title: "हिंदी हेडिंग", subtitle: "हिंदी उपशीर्षक" } },
+  hero: { pills: ["Fast delivery in Indore", "Exchange available"], bullets: ["Every device tested", "GST invoice"], secondary_button: { text: "Upgrade your console", link: "/exchange" },
+    card: { title: "Same-day pickup", text: "Order before 5 PM", badge: "In stock" }, footer_note: "Shop open daily at MG Road" },
+  category_tiles: { label: "SHOP BY PLATFORM", subtitle: "Genuine stock, checked in our Indore store", show_stock: true },
+  deals: { label: "LIMITED OFFERS", countdown_label: "OFFER ENDS IN" },
+  featured: { label: "OUR PICKS", view_all_link: "/search?sort=popular", view_all_text: "View all", limit: 8 },
+  collection: { collection: "ps5-bundles", limit: 8, view_all_link: "/search" },
+  trust: { items: [{ emoji: "🛡️", title: "Warranty", text: "On consoles & pre-owned" }, { icon: "truck", title: "Free delivery", text: "Above ₹999" }] },
+  testimonials: { label: "REVIEWS", show_summary: true },
+  sell_cta: { label: "SERVICES", subtitle: "Pay only the difference", cards: [{ icon: "🔄", color: "violet", badge: "Exchange", title: "PS4 → PS5", text: "Get an offer for your old console", stats: [{ label: "Turnaround", value: "Same day" }], button: "Get exchange value", link: "/exchange" }] },
+  store_visit: { badge: "Open today till 9 PM", text: "Walk in, test any console before you buy.", stats: [{ value: "6", label: "Demo stations" }], maps_link: "https://maps.app.goo.gl/…", maps_button: "Get directions", call_button: "Call store" },
+};
+
+function SectionHelp() {
+  return (
+    <details className="card mb small">
+      <summary className="bold" style={{ cursor: "pointer" }}>How to edit homepage text (config examples)</summary>
+      <div className="stack mt">
+        <p className="muted">Title and Subtitle fields set the heading. Everything else goes in <b>Config JSON</b>. Leave a key out to hide that item. Hero headline = the banner Title; use <code>|</code> for the coloured second line, e.g. <code>NEXT-GEN GAMING|HAS ARRIVED</code>. Trust badges default to Settings → Store. Use only claims that are true for your shop.</p>
+        {Object.entries(SECTION_EXAMPLES).map(([k, v]) => (
+          <div key={k}><b>{k}</b><pre className="mono" style={{ whiteSpace: "pre-wrap", background: "var(--bg2)", padding: 10, borderRadius: 8, margin: "4px 0 0" }}>{JSON.stringify(v, null, 1)}</pre></div>
+        ))}
+      </div>
+    </details>
   );
 }
 
