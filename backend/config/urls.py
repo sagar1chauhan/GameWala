@@ -52,6 +52,7 @@ r.register("cms/pages", cms.PageViewSet, basename="pages")
 r.register("cms/faqs", cms.FAQViewSet, basename="faqs")
 r.register("cms/testimonials", cms.TestimonialViewSet, basename="testimonials")
 r.register("cms/messages", cms.ContactMessageViewSet, basename="contact-messages")
+r.register("cms/themes", cms.ThemeViewSet, basename="themes")
 r.register("coupons", orders.CouponViewSet, basename="coupons")
 r.register("orders", orders.OrderViewSet, basename="orders")
 r.register("payments", pay.PaymentViewSet, basename="payments")
@@ -142,6 +143,7 @@ api = [
     path("store/pages/", cms.footer_pages),
     path("store/pages/<slug:slug>/", cms.page),
     path("store/faqs/", cms.faqs),
+    path("store/themes/", cms.themes),
     path("store/contact/", cms.contact),
     path("store/pin-check/", ship.pin_check),
     path("store/cart/quote/", orders.quote),

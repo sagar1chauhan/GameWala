@@ -14,7 +14,7 @@ class Command(BaseCommand):
     def handle(self, *args, **opts):
         from accounts.models import User
         from billing.models import TaxRate
-        from cms.models import FAQ, HomeSection, Page
+        from cms.models import FAQ, HomeSection, Page, Theme
         from hrm.models import LeaveType, Shift
         from rbac.defaults import ensure_default_roles
         from site_settings.defaults import DEFAULTS
@@ -51,6 +51,16 @@ class Command(BaseCommand):
         if not FAQ.objects.exists():
             FAQ.objects.create(question="Do you repair PS4 / PS5 consoles?", answer="Yes. Drop it at the shop or book a pickup from the Repair page. You can track the repair online.")
             FAQ.objects.create(question="Can I sell my old console?", answer="Yes. Use 'Sell to us', add photos and your expected price. We send an offer you can accept online.")
+        if not Theme.objects.exists():
+            for i, (name, mode, c) in enumerate([
+                ("GameWala Dark", "dark", ["#0b0d14", "#141826", "#262c40", "#e8eaf3", "#9aa3bd", "#8b5cf6", "#22d3ee"]),
+                ("Light", "light", ["#f4f5fa", "#ffffff", "#e3e6ef", "#151826", "#5b637a", "#7c3aed", "#0891b2"]),
+                ("PlayStation Blue", "dark", ["#050b1a", "#0c1730", "#1c2c52", "#e6edff", "#93a4c8", "#2563eb", "#38bdf8"]),
+                ("Xbox Green", "dark", ["#060d08", "#0e1a12", "#1d3324", "#e7f5ea", "#94b59c", "#16a34a", "#a3e635"]),
+                ("Nintendo Red", "dark", ["#120707", "#1f0d0d", "#3a1a1a", "#fdeaea", "#c49a9a", "#e11d48", "#f97316"]),
+            ]):
+                Theme.objects.create(name=name, mode=mode, sort_order=i, is_default=(i == 0),
+                                     **dict(zip(["bg", "panel", "line", "text", "muted", "accent", "accent2"], c)))
         if opts.get("owner_username") and opts.get("owner_password"):
             u, created = User.objects.get_or_create(username=opts["owner_username"], defaults={"email": opts["owner_email"]})
             u.set_password(opts["owner_password"])
