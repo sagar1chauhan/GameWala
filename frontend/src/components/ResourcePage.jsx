@@ -90,6 +90,7 @@ export default function ResourcePage({ cfg }) {
     onSuccess: (res) => {
       toast(editing?.id ? "Saved" : "Created");
       qc.invalidateQueries({ queryKey: [cfg.endpoint] });
+      qc.invalidateQueries({ queryKey: ["fk", cfg.endpoint] });
       setEditing(null);
       cfg.onSaved?.(res);
     },
@@ -141,6 +142,7 @@ export default function ResourcePage({ cfg }) {
       } else return toast(e.message, "bad");
     }
     qc.invalidateQueries({ queryKey: [cfg.endpoint] });
+    qc.invalidateQueries({ queryKey: ["fk", cfg.endpoint] });
   };
 
   const bulkDelete = async () => {
@@ -150,6 +152,7 @@ export default function ResourcePage({ cfg }) {
     toast(`${res.deleted} moved to Trash${res.skipped.length ? `, ${res.skipped.length} skipped (linked data)` : ""}`);
     setSelected(new Set());
     qc.invalidateQueries({ queryKey: [cfg.endpoint] });
+    qc.invalidateQueries({ queryKey: ["fk", cfg.endpoint] });
   };
 
   const cols = useMemo(() => cfg.columns.filter((c) => !hidden.has(c.key)), [cfg.columns, hidden]);

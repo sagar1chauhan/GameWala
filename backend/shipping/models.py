@@ -27,7 +27,7 @@ class Shipment(TimeStampedModel):
     city = models.CharField(max_length=80)
     state = models.CharField(max_length=80)
     pincode = models.CharField(max_length=6)
-    weight_kg = models.DecimalField(max_digits=6, decimal_places=2, default=1)
+    weight_kg = models.DecimalField(max_digits=7, decimal_places=3, default=1)
     length_cm = models.PositiveIntegerField(default=30)
     breadth_cm = models.PositiveIntegerField(default=20)
     height_cm = models.PositiveIntegerField(default=10)

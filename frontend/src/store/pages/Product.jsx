@@ -6,7 +6,7 @@ import { Badge, Button, Empty, Input, Skeleton, Textarea, useToast } from "../..
 import { get, post } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { pushRecent, recentIds, useCart } from "../../lib/cart";
-import { date, money, validPin } from "../../lib/format";
+import { date, money, validPin, warrantyText, weightText } from "../../lib/format";
 import { useT } from "../../lib/i18n";
 import { useSite, waLink } from "../../lib/site";
 import { ProductImage, Row } from "../ProductCard";
@@ -88,6 +88,9 @@ export default function Product() {
   const price = v ? v.price : p.price;
   const mrp = v ? v.mrp : p.mrp;
   const stock = v ? v.stock_qty : p.stock_qty;
+  // Specifications from admin; "Weight" is added from the product's weight field when the JSON has no weight row.
+  const specs = Array.isArray(p.specifications) ? p.specifications.filter((r) => Array.isArray(r) && r.length >= 2) : [];
+  if (weightText(p.weight_kg) && !specs.some((r) => /weight/i.test(String(r[0])))) specs.push(["Weight", weightText(p.weight_kg)]);
   const wishlist = async () => {
     if (!user?.is_customer) return nav(`/login?next=/product/${slug}`);
     await post("/portal/wishlist/", { product: p.id });
@@ -113,7 +116,7 @@ export default function Product() {
           {p.variants.length > 0 && <div className="row">{p.variants.map((x) => <button key={x.id} className={`btn sm ${variant === x.id ? "primary" : ""}`} onClick={() => setVariant(variant === x.id ? null : x.id)}>{x.name}</button>)}</div>}
           <div className="row">
             {stock > 0 ? <Badge status="ok">{t("inStock")}{stock <= 3 ? ` – only ${stock} left` : ""}</Badge> : <Badge status="bad">{t("outOfStock")}</Badge>}
-            {p.warranty_months > 0 && <span className="badge"><Icon name="shield" size={13} /> {p.warranty_months} months warranty</span>}
+            {p.warranty_months > 0 && <span className="badge"><Icon name="shield" size={13} /> {warrantyText(p.warranty_months, p.warranty_unit)} warranty</span>}
           </div>
           {stock > 0 && <div className="row">
             <div className="qty"><button onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Less">−</button><span>{qty}</span><button onClick={() => setQty(Math.min(stock, qty + 1))} aria-label="More">+</button></div>
@@ -123,7 +126,7 @@ export default function Product() {
           <div className="row"><Button variant="ghost" icon="heart" onClick={wishlist}>Wishlist</Button><Button variant="ghost" icon="share" onClick={share}>Share</Button>
             {waLink(business.whatsapp_number, `Hi, I want to know about ${p.name}`) && <a className="btn ghost" href={waLink(business.whatsapp_number, `Hi, I want to know about ${p.name} (${window.location.href})`)} target="_blank" rel="noreferrer">Ask on WhatsApp</a>}</div>
           <div className="card"><PinCheck /></div>
-          {p.specifications?.length > 0 && <table className="spec"><tbody>{p.specifications.map((s, i) => <tr key={i}><td>{s[0]}</td><td>{s[1]}</td></tr>)}</tbody></table>}
+          {specs.length > 0 && <table className="spec"><tbody>{specs.map((s, i) => <tr key={i}><td>{s[0]}</td><td>{s[1]}</td></tr>)}</tbody></table>}
         </div>
       </div>
       {p.description && <section className="section card"><h2>Description</h2><div style={{ whiteSpace: "pre-line" }}>{p.description}</div></section>}

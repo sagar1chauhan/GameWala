@@ -110,6 +110,7 @@ class OrderItem(models.Model):
     gst_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     hsn_code = models.CharField(max_length=10, blank=True)
     warranty_months = models.PositiveIntegerField(default=0)
+    warranty_unit = models.CharField(max_length=5, default="month")
 
 
 class SavedCart(models.Model):

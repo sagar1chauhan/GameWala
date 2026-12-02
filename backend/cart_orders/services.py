@@ -132,7 +132,7 @@ def place_order(customer, user, address, items, payment_method, coupon_code="", 
                                      name=p.name + (f" – {ln['variant'].name}" if ln["variant"] else ""),
                                      sku=ln["variant"].sku if ln["variant"] else p.sku, price=ln["price"], qty=ln["qty"],
                                      total=ln["total"], gst_rate=p.effective_gst_rate(), hsn_code=p.effective_hsn(),
-                                     warranty_months=p.warranty_months)
+                                     warranty_months=p.warranty_months, warranty_unit=p.warranty_unit)
             adjust_stock(p.id, -ln["qty"], "order", order.number, variant_id=ln["variant"].id if ln["variant"] else None)
         if q["coupon"]:
             Coupon.objects.filter(pk=q["coupon"].pk).update(used_count=q["coupon"].used_count + 1)

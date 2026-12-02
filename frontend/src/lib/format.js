@@ -41,3 +41,18 @@ export const INDIAN_STATES = [
   "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir",
   "Ladakh", "Lakshadweep", "Puducherry",
 ];
+
+/** "15 days", "1 year", "6 months" – empty when there is no warranty. */
+export const warrantyText = (qty, unit = "month") => {
+  const n = Number(qty || 0);
+  if (n <= 0) return "";
+  const word = { day: "day", year: "year" }[unit] || "month";
+  return `${n} ${word}${n === 1 ? "" : "s"}`;
+};
+/** 0.35 → "350 g", 3.2 → "3.2 kg" */
+export const weightText = (kg) => {
+  const n = Number(kg || 0);
+  if (n <= 0) return "";
+  return n < 1 ? `${Math.round(n * 1000)} g` : `${+n.toFixed(3)} kg`;
+};
+export const WARRANTY_UNITS = [["day", "Days"], ["month", "Months"], ["year", "Years"]];

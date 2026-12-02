@@ -38,6 +38,12 @@ def read_table(f):
     return [{(k or "").strip().lower(): (v or "").strip() for k, v in row.items()} for row in csv.DictReader(io.StringIO(text))]
 
 
+def _warranty_unit(v):
+    """CSV value 'day(s)' / 'month(s)' / 'year(s)' → stored unit; anything else = month."""
+    v = (v or "").strip().lower().rstrip("s")
+    return v if v in ("day", "month", "year") else "month"
+
+
 def _dec(v, default=None):
     if v in (None, ""):
         return default
@@ -137,7 +143,7 @@ class ProductViewSet(GWModelViewSet):
         for p in items:
             data.append({"id": p.id, "name": p.name, "sku": p.sku, "price": str(p.price), "mrp": str(p.mrp or ""),
                          "hsn": p.effective_hsn(), "gst_rate": str(p.effective_gst_rate()), "stock": p.stock_qty,
-                         "warranty_months": p.warranty_months, "track_serial": p.track_serial,
+                         "warranty_months": p.warranty_months, "warranty_unit": p.warranty_unit, "track_serial": p.track_serial,
                          "serial": serial.serial if serial else "", "condition": p.condition})
         return Response(data)
 
@@ -220,7 +226,7 @@ class ProductViewSet(GWModelViewSet):
 
     @action(detail=False, methods=["post"], url_path="import", parser_classes=[MultiPartParser])
     def import_csv(self, request):
-        """Columns: sku,name,category,brand,platform,condition,price,mrp,stock,hsn,gst_rate,warranty_months,description"""
+        """Columns: sku,name,category,brand,platform,condition,price,mrp,stock,hsn,gst_rate,warranty_months,warranty_unit,description"""
         f = request.FILES.get("file")
         validate_upload(f, SHEET_EXT, max_mb=10)
         rows = read_table(f)
@@ -248,7 +254,7 @@ class ProductViewSet(GWModelViewSet):
                 cond = "new"
             fields = {"name": r["name"], "category": cat, "brand": brand, "platform": r.get("platform", ""),
                       "condition": cond, "price": price, "mrp": _dec(r.get("mrp")), "hsn_code": r.get("hsn", ""),
-                      "gst_rate": _dec(r.get("gst_rate")), "warranty_months": int(_dec(r.get("warranty_months"), 0)),
+                      "gst_rate": _dec(r.get("gst_rate")), "warranty_months": int(_dec(r.get("warranty_months"), 0)), "warranty_unit": _warranty_unit(r.get("warranty_unit")),
                       "description": r.get("description", "")}
             p = Product.all_objects.filter(sku=sku).first()
             try:

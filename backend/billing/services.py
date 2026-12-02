@@ -1,5 +1,5 @@
 import calendar
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.db import transaction
@@ -18,6 +18,12 @@ def add_months(d: date, months: int) -> date:
     y = d.year + m // 12
     m = m % 12 + 1
     return date(y, m, min(d.day, calendar.monthrange(y, m)[1]))
+
+
+def warranty_end(start: date, qty: int, unit: str) -> date:
+    if unit == "day":
+        return start + timedelta(days=qty)
+    return add_months(start, qty * 12 if unit == "year" else qty)
 
 
 def next_invoice_number(kind, on_date):
@@ -124,6 +130,7 @@ def save_draft(data, user, invoice=None):
                 description=(it.get("description") or (product.name if product else "Item"))[:255],
                 hsn_code=it.get("hsn_code") or (product.effective_hsn() if product else ""),
                 serial=(it.get("serial") or "")[:80], warranty_months=int(it.get("warranty_months") or (product.warranty_months if product else 0)),
+                warranty_unit=(it.get("warranty_unit") if it.get("warranty_months") else None) or (product.warranty_unit if product else "month"),
                 qty=qty, unit_price=price, discount_type=it.get("discount_type") or "amount",
                 discount_value=Decimal(str(it.get("discount_value") or 0)), discount=ln["discount"], gst_rate=ln["gst_rate"],
                 taxable=ln["taxable"], cgst=ln["cgst"], sgst=ln["sgst"], igst=ln["igst"], total=ln["total"])
@@ -179,7 +186,7 @@ def finalize(inv, user, payments=None):
             if it.warranty_months:
                 WarrantyRecord.objects.create(customer=inv.customer, product=it.product, invoice_item=it,
                                               product_name=it.description, serial=it.serial, start_date=inv.date,
-                                              end_date=add_months(inv.date, it.warranty_months))
+                                              end_date=warranty_end(inv.date, it.warranty_months, it.warranty_unit))
         add_payments(inv, payments, user)
     return inv
 

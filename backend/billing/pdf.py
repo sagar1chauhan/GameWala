@@ -12,6 +12,15 @@ from core.india import amount_in_words
 from core.pdfkit import ACCENT, DARK, LINE, MUTED, fonts, inr, qr_drawing
 
 
+
+def warranty_label(qty, unit="month"):
+    """'15 days', '1 year', '6 months' (kept here so the PDF code stays DB-free)."""
+    qty = int(qty or 0)
+    if qty <= 0:
+        return ""
+    word = {"day": "day", "year": "year"}.get(unit or "month", "month")
+    return f"{qty} {word}{'' if qty == 1 else 's'}"
+
 def _styles():
     reg, bold, _ = fonts()
     return {
@@ -91,7 +100,7 @@ def render_invoice_pdf(d):
         if it.get("serial"):
             desc += f"<br/><font size=7 color='#6b7280'>S/N: {_esc(it['serial'])}</font>"
         if it.get("warranty_months"):
-            desc += f"<br/><font size=7 color='#6b7280'>Warranty: {it['warranty_months']} months</font>"
+            desc += f"<br/><font size=7 color='#6b7280'>Warranty: {warranty_label(it['warranty_months'], it.get('warranty_unit'))}</font>"
         r = [str(i), Paragraph(desc, st["n"]), it.get("hsn_code") or "", str(it["qty"]).rstrip("0").rstrip("."),
              inr(it["unit_price"]), inr(it["discount"]) if float(it["discount"]) else "-"]
         if gst:
@@ -197,7 +206,7 @@ def invoice_data(inv):
                     "salesperson": str(inv.salesperson) if inv.salesperson_id else "",
                     "order_no": inv.order.number if inv.order_id else ""},
         "items": [{"description": i.description, "hsn_code": i.hsn_code, "serial": i.serial,
-                   "warranty_months": i.warranty_months, "qty": i.qty, "unit_price": i.unit_price, "discount": i.discount,
+                   "warranty_months": i.warranty_months, "warranty_unit": i.warranty_unit, "qty": i.qty, "unit_price": i.unit_price, "discount": i.discount,
                    "taxable": i.taxable, "cgst": i.cgst, "sgst": i.sgst, "igst": i.igst, "gst_rate": i.gst_rate,
                    "total": i.total} for i in inv.items.all()],
         "totals": {"gross": inv.gross, "discount_total": inv.discount_total, "taxable_total": inv.taxable_total,

@@ -97,6 +97,7 @@ class InvoiceItem(models.Model):
     hsn_code = models.CharField(max_length=10, blank=True)
     serial = models.CharField(max_length=80, blank=True)
     warranty_months = models.PositiveIntegerField(default=0)
+    warranty_unit = models.CharField(max_length=5, default="month")
     qty = models.DecimalField(max_digits=10, decimal_places=2, default=1)
     unit_price = models.DecimalField(max_digits=12, decimal_places=2)
     discount_type = models.CharField(max_length=8, default="amount")  # amount / percent

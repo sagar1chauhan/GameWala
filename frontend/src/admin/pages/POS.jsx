@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import Icon from "../../components/Icon";
 import { Badge, Button, Check, Input, PageHead, Select, Seg, useToast } from "../../components/ui";
 import { get, post, put } from "../../lib/api";
-import { money, validGstin } from "../../lib/format";
+import { money, validGstin, WARRANTY_UNITS } from "../../lib/format";
 import { useSite } from "../../lib/site";
 
 const r2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
@@ -60,7 +60,7 @@ export default function POS() {
         setNotes(inv.notes || "");
         setExchange({ id: inv.exchange, value: Number(inv.exchange_adjustment || 0) });
         setItems(inv.items.map((i) => ({ key: Math.random(), product: i.product, description: i.description, hsn_code: i.hsn_code, serial: i.serial,
-          warranty_months: i.warranty_months, qty: Number(i.qty), unit_price: Number(i.unit_price), discount_type: i.discount_type,
+          warranty_months: i.warranty_months, warranty_unit: i.warranty_unit || "month", qty: Number(i.qty), unit_price: Number(i.unit_price), discount_type: i.discount_type,
           discount_value: Number(i.discount_value), gst_rate: Number(i.gst_rate), stock: null })));
       });
     }
@@ -93,7 +93,7 @@ export default function POS() {
     setItems((s) => {
       const i = s.findIndex((x) => x.product === p.id && !p.track_serial);
       if (i >= 0) return s.map((x, j) => (j === i ? { ...x, qty: x.qty + 1 } : x));
-      return [...s, { key: Math.random(), product: p.id, description: p.name, hsn_code: p.hsn, serial: p.serial || "", warranty_months: p.warranty_months,
+      return [...s, { key: Math.random(), product: p.id, description: p.name, hsn_code: p.hsn, serial: p.serial || "", warranty_months: p.warranty_months, warranty_unit: p.warranty_unit || "month",
         qty: 1, unit_price: Number(p.price), discount_type: "amount", discount_value: 0, gst_rate: Number(p.gst_rate), stock: p.stock, track_serial: p.track_serial }];
     });
     setPq("");
@@ -105,8 +105,8 @@ export default function POS() {
     kind, customer: customer?.id || null, customer_name: customer ? undefined : walkin.name, customer_phone: customer ? undefined : walkin.phone,
     customer_gstin: kind === "gst" ? gstin.trim().toUpperCase() : "", save_gstin_to_profile: saveGstin && !!customer && gstin && gstin !== customer.gstin,
     exchange: exchange.id || null, exchange_adjustment: exchange.value || 0, notes,
-    items: items.map(({ product, description, hsn_code, serial, warranty_months, qty, unit_price, discount_type, discount_value, gst_rate }) =>
-      ({ product, description, hsn_code, serial, warranty_months, qty, unit_price, discount_type, discount_value, gst_rate })),
+    items: items.map(({ product, description, hsn_code, serial, warranty_months, warranty_unit, qty, unit_price, discount_type, discount_value, gst_rate }) =>
+      ({ product, description, hsn_code, serial, warranty_months, warranty_unit, qty, unit_price, discount_type, discount_value, gst_rate })),
     finalize, payments: finalize ? pays.filter((p) => Number(p.amount) > 0) : [],
   });
 
@@ -177,7 +177,7 @@ export default function POS() {
               <Icon name="search" />
               <input ref={pRef} className="input grow" placeholder="Scan barcode / serial or type product name (F2)" value={pq} onChange={(e) => setPq(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && pres?.length) { e.preventDefault(); addProduct(pres[0]); } }} autoFocus />
-              <Button size="sm" onClick={() => setItems((s) => [...s, { key: Math.random(), product: null, description: "Service / misc item", hsn_code: "", qty: 1, unit_price: 0, discount_type: "amount", discount_value: 0, gst_rate: 18, warranty_months: 0, serial: "" }])}>+ Custom line</Button>
+              <Button size="sm" onClick={() => setItems((s) => [...s, { key: Math.random(), product: null, description: "Service / misc item", hsn_code: "", qty: 1, unit_price: 0, discount_type: "amount", discount_value: 0, gst_rate: 18, warranty_months: 0, warranty_unit: "month", serial: "" }])}>+ Custom line</Button>
               {pres?.length > 0 && pq.length >= 2 && (
                 <div className="menu" style={{ left: 14, right: 14, top: 54 }}>
                   {pres.map((p) => <button key={p.id} onClick={() => addProduct(p)}><span className="grow">{p.name} <span className="dim small">{p.sku}</span></span><b>{money(p.price)}</b><Badge status={p.stock > 0 ? "ok" : "bad"} tone={p.stock > 0 ? "ok" : "bad"}>{p.stock} in stock</Badge></button>)}
@@ -194,7 +194,7 @@ export default function POS() {
                         <input className="input mt" style={{ height: 30, marginTop: 4 }} placeholder="HSN" value={it.hsn_code || ""} onChange={(e) => upd(it.key, { hsn_code: e.target.value })} />
                         {it.stock != null && it.stock < it.qty && <div className="small" style={{ color: "var(--warn)" }}>Only {it.stock} in stock</div>}</td>
                       <td><input className="input" placeholder={it.track_serial ? "Serial (required)" : "Serial"} value={it.serial || ""} onChange={(e) => upd(it.key, { serial: e.target.value })} />
-                        <div className="row nowrap" style={{ marginTop: 4, gap: 4 }}><input className="input" style={{ height: 30, width: 60 }} type="number" min="0" value={it.warranty_months} onChange={(e) => upd(it.key, { warranty_months: e.target.value })} /><span className="small muted">months</span></div></td>
+                        <div className="row nowrap" style={{ marginTop: 4, gap: 4 }}><input className="input" style={{ height: 30, width: 60 }} type="number" min="0" value={it.warranty_months} onChange={(e) => upd(it.key, { warranty_months: e.target.value })} /><select className="input" style={{ height: 30, width: 86, padding: "0 6px" }} aria-label="Warranty unit" value={it.warranty_unit || "month"} onChange={(e) => upd(it.key, { warranty_unit: e.target.value })}>{WARRANTY_UNITS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div></td>
                       <td><input className="input" type="number" min="1" value={it.qty} onChange={(e) => upd(it.key, { qty: Number(e.target.value) })} /></td>
                       <td><input className="input" type="number" min="0" value={it.unit_price} onChange={(e) => upd(it.key, { unit_price: e.target.value })} /></td>
                       <td><div className="row nowrap" style={{ gap: 4 }}><input className="input" type="number" min="0" value={it.discount_value} onChange={(e) => upd(it.key, { discount_value: e.target.value })} />

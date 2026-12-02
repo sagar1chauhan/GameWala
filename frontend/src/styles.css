@@ -190,18 +190,25 @@ table.t tbody tr:hover { background: var(--acc-soft); } table.t tr.click { curso
 @media (max-width: 520px) { .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
 .pcard { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; transition: .2s; position: relative; }
 .pcard:hover { transform: translateY(-3px); border-color: var(--line2); box-shadow: var(--shadow); }
-.pcard .img { aspect-ratio: 1; overflow: hidden; background: radial-gradient(circle at 50% 60%, var(--acc-soft), transparent 70%), var(--bg2); }
-.pcard .img img { width: 100%; height: 100%; object-fit: contain; padding: 10%; transition: .3s; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .35)); }
-.pcard:hover .img img { transform: scale(1.04); } .pcard .info { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+/* Product image well: fixed 1:1 box, whole product visible and centred, same size on every card */
+.pcard .img { position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: var(--bg2); border-bottom: 1px solid var(--line); }
+.pcard .img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; padding: 6%; transition: transform .35s ease; }
+.pcard .img .cat-art { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
+[data-theme="light"] .pcard .img { background: #f5f6f8; }
+[data-theme="light"] .pcard .img img { mix-blend-mode: multiply; } /* white photo backgrounds blend into the well */
+.pcard:hover .img img { transform: scale(1.05); } .pcard .info { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .pcard .name { font-weight: 650; font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em; }
 .price { font-weight: 800; font-size: 17px; } .mrp { color: var(--dim); text-decoration: line-through; font-size: 12.5px; } .off { color: var(--ok); font-weight: 700; font-size: 12.5px; }
-.pcard .tags { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+.pcard .tags { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 2; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+.pcard .tags .badge { background-color: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(6px); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
+.pcard .info > .btn, .pcard .info > .badge.bad { height: 34px; margin-top: 4px; border-radius: 10px; justify-content: center; }
 .listing { display: grid; grid-template-columns: 250px 1fr; gap: 24px; align-items: start; } @media (max-width: 900px) { .listing { grid-template-columns: 1fr; } }
 .filters { position: sticky; top: 130px; } .filters h4 { font-size: 12px; text-transform: uppercase; color: var(--dim); letter-spacing: .06em; margin: 14px 0 8px; }
 .pdp { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; } @media (max-width: 900px) { .pdp { grid-template-columns: 1fr; } }
 .gallery .main-img { aspect-ratio: 1; border-radius: 20px; overflow: hidden; background: var(--bg2); border: 1px solid var(--line); cursor: zoom-in; position: relative; }
-.gallery .main-img { background: radial-gradient(circle at 50% 60%, var(--acc-soft), transparent 70%), var(--bg2); }
-.gallery .main-img img { width: 100%; height: 100%; object-fit: contain; padding: 6%; transition: transform .2s; filter: drop-shadow(0 16px 24px rgba(0, 0, 0, .35)); }
+.gallery .main-img img { width: 100%; height: 100%; object-fit: contain; padding: 4%; transition: transform .2s; }
+[data-theme="light"] .gallery .main-img, [data-theme="light"] .gallery .thumbs img { background: #f5f6f8; }
+[data-theme="light"] .gallery .main-img img, [data-theme="light"] .gallery .thumbs img { mix-blend-mode: multiply; }
 .gallery .thumbs { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; } .gallery .thumbs button { width: 70px; height: 70px; border-radius: 12px; overflow: hidden; border: 2px solid transparent; padding: 0; cursor: pointer; flex: none; background: none; }
 .gallery .thumbs button.on { border-color: var(--acc); } .gallery .thumbs img { width: 100%; height: 100%; object-fit: contain; padding: 6px; background: var(--bg2); }
 .spec { width: 100%; border-collapse: collapse; } .spec td { padding: 9px 12px; border-bottom: 1px solid var(--line); } .spec td:first-child { color: var(--muted); width: 40%; }

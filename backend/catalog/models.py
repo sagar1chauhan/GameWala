@@ -6,6 +6,18 @@ from django.utils.text import slugify
 
 from core.models import SoftDeleteModel, TimeStampedModel
 
+# Warranty length = `warranty_months` (kept as the column name for compatibility) counted in `warranty_unit`.
+WARRANTY_UNITS = [("day", "Days"), ("month", "Months"), ("year", "Years")]
+
+
+def warranty_label(qty, unit="month"):
+    """'15 days', '1 year', '6 months' – empty when there is no warranty."""
+    qty = int(qty or 0)
+    if qty <= 0:
+        return ""
+    word = {"day": "day", "year": "year"}.get(unit or "month", "month")
+    return f"{qty} {word}{'' if qty == 1 else 's'}"
+
 
 def unique_slug(model, value, instance_pk=None, field="slug"):
     base = slugify(value)[:180] or "item"
@@ -100,7 +112,8 @@ class Product(SoftDeleteModel):
     stock_qty = models.IntegerField(default=0)
     damaged_qty = models.IntegerField(default=0)
     low_stock_threshold = models.IntegerField(default=2)
-    warranty_months = models.PositiveIntegerField(default=0)
+    warranty_months = models.PositiveIntegerField("Warranty", default=0, help_text="Number of days / months / years (see warranty_unit)")
+    warranty_unit = models.CharField(max_length=5, choices=WARRANTY_UNITS, default="month")
     track_serial = models.BooleanField(default=False)
     short_description = models.CharField(max_length=300, blank=True)
     description = models.TextField(blank=True)
@@ -112,7 +125,7 @@ class Product(SoftDeleteModel):
     is_featured = models.BooleanField(default=False, db_index=True)
     is_deal = models.BooleanField(default=False)
     deal_ends_at = models.DateTimeField(null=True, blank=True)
-    weight_kg = models.DecimalField(max_digits=6, decimal_places=2, default=Decimal("1.00"))
+    weight_kg = models.DecimalField(max_digits=7, decimal_places=3, default=Decimal("1.000"))
     length_cm = models.PositiveIntegerField(default=30)
     breadth_cm = models.PositiveIntegerField(default=20)
     height_cm = models.PositiveIntegerField(default=10)

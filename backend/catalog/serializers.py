@@ -113,7 +113,7 @@ class PublicProductCardSerializer(serializers.ModelSerializer):
         model = Product
         fields = ["id", "name", "slug", "price", "mrp", "discount_percent", "image", "condition", "platform",
                   "in_stock", "avg_rating", "review_count", "brand", "category", "is_deal", "deal_ends_at",
-                  "warranty_months"]
+                  "warranty_months", "warranty_unit"]
 
     def get_image(self, o):
         imgs = list(o.images.all())
@@ -131,7 +131,7 @@ class PublicProductDetailSerializer(PublicProductCardSerializer):
     class Meta(PublicProductCardSerializer.Meta):
         fields = PublicProductCardSerializer.Meta.fields + [
             "sku", "short_description", "description", "specifications", "images", "variants", "category_slug",
-            "breadcrumbs", "stock_qty", "seo_title", "seo_description", "tags"]
+            "breadcrumbs", "stock_qty", "seo_title", "seo_description", "tags", "weight_kg"]
 
     def get_variants(self, o):
         return VariantSerializer([v for v in o.variants.all() if v.is_active], many=True).data

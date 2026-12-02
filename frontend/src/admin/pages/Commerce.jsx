@@ -5,7 +5,8 @@ import ResourcePage from "../../components/ResourcePage";
 import { Badge, Button, Empty, Input, Loading, Modal, PageHead, Select, Tabs, Timeline, useToast } from "../../components/ui";
 import { del, get, patch, post, rows } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
-import { dateTime, label, money } from "../../lib/format";
+import { dateTime, label, money, WARRANTY_UNITS } from "../../lib/format";
+import { SpecsEditor, WeightInput } from "../../components/FormFields";
 
 const CONDITIONS = [["new", "New"], ["preowned", "Pre-owned"], ["refurbished", "Refurbished"]];
 
@@ -77,14 +78,14 @@ export function Products() {
           { name: "price", label: "Selling price (incl. GST)", type: "number", required: true }, { name: "mrp", label: "MRP", type: "number" },
           { name: "cost_price", label: "Cost price", type: "number" }, { name: "stock_qty", label: "Opening stock", type: "number", hideOn: "edit", default: 0, hint: "Later changes via Inventory" },
           { name: "gst_rate", label: "GST % (blank = category/default)", type: "number" }, { name: "hsn_code", label: "HSN code" },
-          { name: "warranty_months", label: "Warranty (months)", type: "number", default: 0 }, { name: "low_stock_threshold", label: "Low stock alert at", type: "number", default: 2 },
+          { name: "warranty_months", label: "Warranty", type: "number", default: 0 }, { name: "warranty_unit", label: "Warranty in", type: "select", options: WARRANTY_UNITS, default: "month" }, { name: "low_stock_threshold", label: "Low stock alert at", type: "number", default: 2 },
           { name: "track_serial", label: "Track serial numbers", type: "checkbox" }, { name: "is_active", label: "Show on website", type: "checkbox", default: true },
           { name: "is_featured", label: "Featured", type: "checkbox" }, { name: "is_deal", label: "Deal / offer", type: "checkbox" },
           { name: "deal_ends_at", label: "Deal ends", type: "datetime", showIf: (v) => v.is_deal },
           { name: "short_description", label: "Short description", full: true }, { name: "description", label: "Description", type: "textarea" },
-          { name: "specifications", label: 'Specifications – JSON e.g. [["Storage","1 TB"]]', type: "json", default: [] },
+          { name: "specifications", label: "Specifications", type: "json", default: [], render: ({ value, onChange, error }) => <SpecsEditor value={value} onChange={onChange} error={error} /> },
           { name: "compatible_with", label: "Works with (for accessories & games)", type: "multi", fk: { url: "/catalog/products/", label: "name" } },
-          { name: "tags", label: "Search tags", full: true }, { name: "weight_kg", label: "Weight kg (shipping)", type: "number", default: 1 },
+          { name: "tags", label: "Search tags", full: true }, { name: "weight_kg", label: "Weight (shipping)", default: 1, render: ({ value, onChange, error }) => <WeightInput label="Weight (shipping)" value={value} onChange={onChange} error={error} /> },
           { name: "seo_title", label: "SEO title", full: true }, { name: "seo_description", label: "SEO description", type: "textarea", rows: 2 },
         ],
         editExtra: (row) => <ProductImages product={row} />,
@@ -98,7 +99,7 @@ export function Products() {
           try { const r = await post("/catalog/products/import/", fd); setResult(r); qc.invalidateQueries({ queryKey: ["/catalog/products/"] }); } catch (e) { toast(e.message, "bad"); }
         }}>Import</Button>}>
         <div className="stack">
-          <p className="small muted">Columns: <span className="mono">sku, name, category, brand, platform, condition, price, mrp, stock, hsn, gst_rate, warranty_months, description</span>. Existing SKUs are updated; stock differences are saved as adjustments.</p>
+          <p className="small muted">Columns: <span className="mono">sku, name, category, brand, platform, condition, price, mrp, stock, hsn, gst_rate, warranty_months, warranty_unit (days / months / years), description</span>. Existing SKUs are updated; stock differences are saved as adjustments.</p>
           <input ref={fileRef} type="file" accept=".csv,.xlsx" />
           {result && <div className="alert ok small">Created {result.created}, updated {result.updated}.{result.errors.length > 0 && <div style={{ color: "var(--bad)" }}>{result.errors.join(" · ")}</div>}</div>}
         </div>
@@ -118,7 +119,7 @@ export function CatalogSetup() {
         title: "Categories", module: "catalog", endpoint: "/catalog/categories/", singular: "category", icon: "tag",
         columns: [{ key: "name", label: "Name", render: (r) => <span>{r.parent_name ? <span className="dim">{r.parent_name} › </span> : ""}<b>{r.name}</b></span> },
           { key: "product_count", label: "Products" }, { key: "sort_order", label: "Order" }, { key: "gst_rate", label: "GST %" }, { key: "is_active", label: "Visible", bool: true }],
-        fields: [{ name: "name", label: "Name", required: true }, { name: "parent", label: "Parent category", type: "fk", fk: { url: "/catalog/categories/" } },
+        fields: [{ name: "name", label: "Name", required: true }, { name: "parent", label: "Parent category", type: "fk", fk: { url: "/catalog/categories/", tree: "parent" } },
           { name: "sort_order", label: "Sort order", type: "number", default: 0 }, { name: "icon", label: "Icon / emoji" },
           { name: "gst_rate", label: "Default GST % for this category", type: "number" }, { name: "hsn_code", label: "Default HSN" },
           { name: "is_active", label: "Visible", type: "checkbox", default: true }, { name: "show_in_menu", label: "Show in menu", type: "checkbox", default: true },
@@ -392,7 +393,7 @@ function ShipConfirm({ s, set }) {
   return (
     <div className="stack">
       <div className="small">{s.direction === "reverse" ? "Pickup from" : "Deliver to"}: <b>{s.name}</b>, {s.address}, {s.city} {s.pincode} · {s.phone}</div>
-      <div className="grid g2"><Input label="Weight (kg)" type="number" value={s.weight_kg} onChange={(e) => set({ ...s, weight_kg: e.target.value })} />
+      <div className="grid g2"><WeightInput label="Weight" value={s.weight_kg} onChange={(v) => set({ ...s, weight_kg: v })} />
         <Select label="Courier" value={s.courier_id || ""} placeholder="Shiprocket recommended" onChange={(e) => set({ ...s, courier_id: e.target.value })} options={(data?.couriers || []).map((c) => [c.courier_id, `${c.name} – ₹${c.rate} – ${c.etd || c.days + " days"}`])} /></div>
       {data?.mode === "MOCK" && <div className="alert info small">Shiprocket is in MOCK mode – booking is simulated.</div>}
       <label className="check"><input type="checkbox" checked={!!s.client} onChange={(e) => set({ ...s, client: e.target.checked })} /><span>Client has confirmed this shipment (address, date, charges)</span></label>

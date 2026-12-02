@@ -7,6 +7,7 @@ from decimal import Decimal
 
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q
+from django.db.models.fields.files import FieldFile
 from django.forms.models import model_to_dict
 from django.http import HttpResponse
 from django.utils import timezone
@@ -36,8 +37,8 @@ def snapshot(obj):
             v = str(v)
         elif hasattr(v, "isoformat"):
             v = v.isoformat()
-        elif hasattr(v, "name") and hasattr(v, "url"):
-            v = v.name or ""
+        elif isinstance(v, FieldFile):
+            v = v.name or ""  # empty file field: reading .url would raise ValueError
         clean[k] = v
     return clean
 

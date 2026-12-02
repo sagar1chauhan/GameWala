@@ -184,7 +184,7 @@ class OrderViewSet(WorkflowMixin, GWModelViewSet):
         if existing:
             return Response({"id": existing.id, "number": existing.number})
         items = [{"product": i.product_id, "description": i.name, "qty": i.qty, "unit_price": i.price,
-                  "gst_rate": i.gst_rate, "hsn_code": i.hsn_code, "warranty_months": i.warranty_months} for i in o.items.all()]
+                  "gst_rate": i.gst_rate, "hsn_code": i.hsn_code, "warranty_months": i.warranty_months, "warranty_unit": i.warranty_unit} for i in o.items.all()]
         if o.shipping:
             items.append({"description": "Shipping charges", "qty": 1, "unit_price": o.shipping,
                           "gst_rate": request.data.get("shipping_gst_rate", 18), "hsn_code": "996812"})

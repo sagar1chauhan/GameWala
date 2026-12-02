@@ -5,7 +5,7 @@ import ResourcePage from "../../components/ResourcePage";
 import { Badge, Button, Empty, Input, Loading, Modal, PageHead, Select, Stat, Tabs, useConfirm, useToast } from "../../components/ui";
 import { download, get, openPdf, post } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
-import { date, money, today } from "../../lib/format";
+import { date, money, today, warrantyText } from "../../lib/format";
 
 export function InvoiceList() {
   return (
@@ -84,7 +84,7 @@ export function InvoiceDetail() {
           <div className="card flat table-wrap">
             <table className="t cards"><thead><tr><th>Item</th><th>HSN</th><th>Qty</th><th>Rate</th><th>Disc</th><th>Taxable</th><th>GST</th><th className="right">Total</th></tr></thead>
               <tbody>{inv.items.map((i) => (
-                <tr key={i.id}><td data-l="Item">{i.description}{i.serial && <div className="small muted">S/N {i.serial}</div>}{i.warranty_months > 0 && <div className="small muted">{i.warranty_months} months warranty</div>}{Number(i.returned_qty) > 0 && <Badge status="warn" tone="warn">{i.returned_qty} returned</Badge>}</td>
+                <tr key={i.id}><td data-l="Item">{i.description}{i.serial && <div className="small muted">S/N {i.serial}</div>}{i.warranty_months > 0 && <div className="small muted">{warrantyText(i.warranty_months, i.warranty_unit)} warranty</div>}{Number(i.returned_qty) > 0 && <Badge status="warn" tone="warn">{i.returned_qty} returned</Badge>}</td>
                   <td data-l="HSN">{i.hsn_code}</td><td data-l="Qty">{Number(i.qty)}</td><td data-l="Rate">{money(i.unit_price, true)}</td><td data-l="Disc">{money(i.discount, true)}</td>
                   <td data-l="Taxable">{money(i.taxable, true)}</td><td data-l="GST">{Number(i.gst_rate)}%</td><td data-l="Total" className="right"><b>{money(i.total, true)}</b></td></tr>
               ))}</tbody></table>
