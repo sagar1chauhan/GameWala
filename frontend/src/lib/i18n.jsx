@@ -14,6 +14,7 @@ const T = {
     submit: "Submit", saved: "Thank you! Your profile is saved.", step: "Step", of: "of", next: "Next", back: "Back",
     mobile: "Mobile number", sendOtp: "Send OTP", verify: "Verify", otp: "OTP", trackTitle: "Track your order, repair or return",
     refId: "Order / Repair / Return ID", needHelp: "Need help? Chat on WhatsApp", email: "Email",
+    notifications: "Notifications", allRead: "All read", noNotifications: "No notifications yet.",
   },
   hi: {
     lang: "English", search: "कंसोल, गेम्स, एक्सेसरीज़ खोजें…", cart: "कार्ट", login: "लॉगिन", account: "मेरा खाता",
@@ -27,6 +28,7 @@ const T = {
     submit: "जमा करें", saved: "धन्यवाद! आपकी प्रोफ़ाइल सेव हो गई।", step: "चरण", of: "में से", next: "आगे", back: "पीछे",
     mobile: "मोबाइल नंबर", sendOtp: "OTP भेजें", verify: "पुष्टि करें", otp: "OTP", trackTitle: "अपना ऑर्डर, रिपेयर या रिटर्न ट्रैक करें",
     refId: "ऑर्डर / रिपेयर / रिटर्न ID", needHelp: "मदद चाहिए? WhatsApp पर बात करें", email: "ईमेल",
+    notifications: "सूचनाएँ", allRead: "सब पढ़ लिया", noNotifications: "अभी कोई सूचना नहीं है।",
   },
 };
 

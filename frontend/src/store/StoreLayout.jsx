@@ -1,15 +1,64 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Suspense, useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import Icon, { WhatsAppIcon } from "../components/Icon";
 import { Loading } from "../components/ui";
-import { get, rows } from "../lib/api";
+import { get, post, rows } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useCart } from "../lib/cart";
-import { money } from "../lib/format";
+import { dateTime, money } from "../lib/format";
 import { useT } from "../lib/i18n";
 import { useSite, waLink } from "../lib/site";
 import { ThemePicker, useStoreThemes } from "../lib/theme";
+
+/** Customer bell: order, repair, return, exchange and sell-to-us updates (copies of SMS / email / WhatsApp). */
+function CustomerBell() {
+  const { t } = useT();
+  const nav = useNavigate();
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const { data } = useQuery({ queryKey: ["my-notifs"], queryFn: () => get("/notifications/mine/"), refetchInterval: 60e3 });
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (e) => { if (!e.target.closest?.(".cbell")) setOpen(false); };
+    document.addEventListener("click", close);
+    return () => document.removeEventListener("click", close);
+  }, [open]);
+  const readAll = async () => {
+    await post("/notifications/mine/read/");
+    qc.invalidateQueries({ queryKey: ["my-notifs"] });
+  };
+  const go = async (n) => {
+    setOpen(false);
+    if (!n.read) { await post("/notifications/mine/read/", { ids: [n.id] }); qc.invalidateQueries({ queryKey: ["my-notifs"] }); }
+    if (n.link) nav(n.link);
+  };
+  const unread = data?.unread || 0;
+  return (
+    <div className="cbell" style={{ position: "relative" }}>
+      <button className="btn ghost sm" onClick={() => setOpen((o) => !o)} aria-label={`${t("notifications")}${unread ? ` (${unread})` : ""}`} aria-expanded={open}>
+        <Icon name="bell" size={17} />
+        {unread > 0 && <span className="badge bad cbell-count">{unread > 9 ? "9+" : unread}</span>}
+      </button>
+      {open && (
+        <div className="menu cbell-menu">
+          <div className="row between" style={{ padding: "6px 8px" }}>
+            <b>{t("notifications")}</b>
+            {unread > 0 && <button type="button" className="btn ghost sm" style={{ width: "auto" }} onClick={readAll}>{t("allRead")}</button>}
+          </div>
+          {(data?.results || []).map((n) => (
+            <button key={n.id} onClick={() => go(n)} className={n.read ? "cbell-item" : "cbell-item unread"}>
+              <b style={{ fontSize: 13 }}>{n.title}</b>
+              {n.body && <span className="small muted">{n.body}</span>}
+              <span className="tiny dim">{dateTime(n.at)}</span>
+            </button>
+          ))}
+          {!data?.results?.length && <div className="small muted" style={{ padding: 12 }}>{t("noNotifications")}</div>}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function WhatsAppFab({ text = "Hi GameWala, I need help" }) {
   const { business } = useSite();
@@ -73,6 +122,7 @@ export default function StoreLayout() {
               <ThemePicker {...theme} />
               <button className="btn ghost sm hide-sm" onClick={toggle} aria-label="Change language">{t("lang")}</button>
               <Link to="/track" className="btn ghost sm hide-sm"><Icon name="truck" size={16} />{t("track").split(" /")[0]}</Link>
+              {user?.is_customer && <CustomerBell />}
               <Link to={user?.is_customer ? "/account" : "/login"} className="btn ghost sm" aria-label={t("account")}><Icon name="user" size={17} /><span className="hide-sm">{user?.is_customer ? t("account") : t("login")}</span></Link>
               <Link to="/cart" className="btn sm primary" aria-label={t("cart")}><Icon name="cart" size={17} />{count > 0 && <span>{count}</span>}</Link>
             </div>

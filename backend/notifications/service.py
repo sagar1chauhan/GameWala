@@ -37,10 +37,37 @@ def _template(event, channel):
     return "", d.get(channel) or d.get("sms", ""), None
 
 
+# Customer events that also appear in the customer's bell on the website (title shown in the list).
+CUSTOMER_INAPP = {
+    "order_placed": "Order placed", "order_shipped": "Order shipped", "order_delivered": "Order delivered",
+    "invoice_created": "New bill", "payment_received": "Payment received",
+    "repair_status": "Repair update", "repair_completed": "Repair completed", "repair_estimate": "Repair estimate – please approve",
+    "return_status": "Return update", "exchange_status": "Exchange update", "buyback_status": "Sell-to-us update",
+}
+
+
+def _customer_inapp(event, customer, ctx):
+    """Copy of a customer message into the website bell (only for customers who have logged in once)."""
+    if customer is None or event not in CUSTOMER_INAPP or not getattr(customer, "user_id", None):
+        return
+    if not get_setting("notifications").get("customer_inapp", True):
+        return
+    link = ctx.get("offer_link") or ctx.get("link") or ""
+    if link.startswith(settings.FRONTEND_URL):
+        link = link[len(settings.FRONTEND_URL):]
+    if not link.startswith(("/offer/", "/estimate/")):
+        link = "/account"  # track pages need the mobile number; the account shows everything
+    title = "New offer – accept or reject" if ctx.get("offer_link") else CUSTOMER_INAPP[event]
+    _, body, _ = _template(event, "inapp")
+    Notification.objects.create(user_id=customer.user_id, title=title[:200], body=render(body, ctx)[:1000], link=link[:255])
+
+
 def notify(event, *, phone=None, email=None, user=None, customer=None, context=None, channels=None,
            attach=None, related="", marketing=False):
     """Queue messages for an event. `attach` = {"type": "invoice", "id": 5} regenerates a PDF at send time."""
     ctx = {**base_context(), **(context or {})}
+    if channels is None and not marketing:
+        _customer_inapp(event, customer, ctx)  # explicit resends (channels given) do not duplicate the bell
     if customer is not None:
         phone = phone or customer.phone
         email = email or customer.email
