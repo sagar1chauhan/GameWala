@@ -60,7 +60,9 @@ class Shiprocket:
                   "sub_total": float(sh.declared_value),
                   "order_items": [{"name": i.get("name", "Item")[:100], "sku": i.get("sku") or f"SKU{n}", "units": int(i.get("qty", 1)),
                                    "selling_price": float(i.get("price", 0))} for n, i in enumerate(sh.items or [{"name": sh.ref}])]}
-        if sh.direction == "forward":
+        if sh.sr_order_id.isdigit() and sh.sr_shipment_id:
+            data = {"order_id": sh.sr_order_id, "shipment_id": sh.sr_shipment_id}  # retry: order already in Shiprocket, only AWB failed
+        elif sh.direction == "forward":
             body = {**common, "pickup_location": self.cfg.get("pickup_location") or "Primary",
                     "billing_customer_name": sh.name, "billing_last_name": "", "billing_address": sh.address,
                     "billing_city": sh.city, "billing_pincode": sh.pincode, "billing_state": sh.state, "billing_country": "India",

@@ -57,13 +57,13 @@ def book(sh, user=None):
     if not sh.client_confirmed:
         raise ValidationError({"detail": "Client confirmation is pending. Tick 'client confirmed' after confirming with the customer."})
     prov, mode = provider()
+    sh.mode = mode  # set before the call: a failed LIVE attempt may already have created the order in Shiprocket
     try:
         new_status = prov.create(sh)
     except ShiprocketError as e:
         sh.status, sh.last_error = "failed", str(e)
         sh.save()
         raise ValidationError({"detail": f"Shiprocket error: {e}"})
-    sh.mode = mode
     sh.last_error = ""
     set_status(sh, new_status, "Shipment booked" + (f" – AWB {sh.awb}" if sh.awb else ""))
     return sh
