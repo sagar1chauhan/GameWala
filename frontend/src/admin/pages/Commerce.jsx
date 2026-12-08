@@ -378,6 +378,16 @@ export function Shipments() {
           {["awaiting_confirmation", "failed", "draft"].includes(r.status) && can("shipping", "approve") && <Button size="sm" onClick={() => setCfm({ ...r, client: r.client_confirmed })}>Confirm & book</Button>}
           {r.awb && <Button size="sm" variant="ghost" onClick={async () => { await post(`/shipments/${r.id}/refresh/`); refresh(); }}>Track</Button>}
           {r.label_url && <a className="btn sm" href={r.label_url} target="_blank" rel="noreferrer">Label</a>}
+          {can("shipping", "approve") && !["delivered", "cancelled", "rto"].includes(r.status) && <Button size="sm" variant="ghost" onClick={async () => {
+            const reason = window.prompt("Cancel this shipment? Reason:", "Cancelled by admin");
+            if (reason === null) return;
+            try { await post(`/shipments/${r.id}/cancel/`, { reason }); toast(r.mode === "LIVE" && r.awb ? "Cancelled here and in Shiprocket" : "Shipment cancelled"); }
+            catch (e) {
+              if (!e.data?.shiprocket_error || !window.confirm(`${e.message}\n\nCancel here only (not in Shiprocket)?`)) { toast(e.message, "bad"); refresh(); return; }
+              try { await post(`/shipments/${r.id}/cancel/`, { reason, local_only: true }); toast("Cancelled here only"); } catch (e2) { toast(e2.message, "bad"); }
+            }
+            refresh();
+          }}>Cancel</Button>}
         </> }} />
       <Modal open={!!cfm} onClose={() => setCfm(null)} title={`Book shipment ${cfm?.ref}`} footer={<>
         <Button onClick={async () => { try { await post(`/shipments/${cfm.id}/confirm/`, { client_confirmed: cfm.client, weight_kg: cfm.weight_kg, courier_id: cfm.courier_id }); toast("Confirmation saved"); refresh(); } catch (e) { toast(e.message, "bad"); } }}>Save confirmation</Button>

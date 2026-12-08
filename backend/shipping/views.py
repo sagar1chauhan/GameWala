@@ -17,7 +17,7 @@ from site_settings.integrations import get_config, get_mode
 from site_settings.service import get_setting
 
 from .models import Shipment
-from .provider import STATUS_MAP, ShiprocketError, provider
+from .provider import STATUS_MAP, Shiprocket, ShiprocketError, provider
 from .services import book, draft_shipment, refresh, set_status
 
 
@@ -111,7 +111,20 @@ class ShipmentViewSet(GWModelViewSet):
         sh = self.get_object()
         if sh.status in ("delivered",):
             return Response({"detail": "Delivered shipments cannot be cancelled."}, status=400)
-        set_status(sh, "cancelled", request.data.get("reason", "Cancelled by admin"))
+        if sh.status == "cancelled":
+            return Response({"detail": "This shipment is already cancelled."}, status=400)
+        reason = request.data.get("reason") or "Cancelled by admin"
+        # Booked through the live API → cancel it in Shiprocket first (uses the mode it was booked in, not today's mode).
+        if sh.mode == "LIVE" and (sh.sr_order_id or sh.awb) and not request.data.get("local_only"):
+            try:
+                Shiprocket().cancel(sh)
+            except ShiprocketError as e:
+                return Response({"detail": f"Shiprocket could not cancel it: {str(e)[:300]}. If it is already cancelled in the "
+                                           "Shiprocket panel, cancel again and choose 'cancel here only'.", "shiprocket_error": True}, status=502)
+            reason += " (also cancelled in Shiprocket)"
+        elif request.data.get("local_only"):
+            reason += " (cancelled here only – not in Shiprocket)"
+        set_status(sh, "cancelled", reason)
         audit_log(request, "cancel", sh, module="shipping")
         return Response(ShipmentSerializer(sh).data)
 

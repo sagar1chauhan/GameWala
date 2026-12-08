@@ -176,6 +176,7 @@ api = [
     # webhooks
     path("webhooks/razorpay/", pay.RazorpayWebhook.as_view()),
     path("webhooks/shiprocket/", ship.ShiprocketWebhook.as_view()),
+    path("webhooks/courier-status/", ship.ShiprocketWebhook.as_view()),
     path("webhooks/whatsapp/", wa.WhatsAppWebhook.as_view()),
     path("shipments-simulate/", ship.simulate_tick),
     # docs

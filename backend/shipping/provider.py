@@ -88,6 +88,14 @@ class Shiprocket:
         sh.tracking_url = f"https://shiprocket.co/tracking/{sh.awb}" if sh.awb else ""
         return "pickup_scheduled"
 
+    def cancel(self, sh):
+        """Cancel in Shiprocket too. Works only before the courier picks it up."""
+        if sh.sr_order_id and str(sh.sr_order_id).isdigit():
+            return self._req("POST", "/orders/cancel", json={"ids": [int(sh.sr_order_id)]})
+        if sh.awb:
+            return self._req("POST", "/orders/cancel/shipment/awbs", json={"awbs": [sh.awb]})
+        return None
+
     def track(self, sh):
         data = self._req("GET", f"/courier/track/awb/{sh.awb}")
         td = (data.get("tracking_data") or {})
@@ -118,6 +126,9 @@ class MockShiprocket:
         sh.tracking_url = ""
         sh.pickup_date = timezone.localdate() + timedelta(days=1)
         return "pickup_scheduled"
+
+    def cancel(self, sh):
+        return None  # simulator: nothing to cancel remotely
 
     def track(self, sh):
         try:

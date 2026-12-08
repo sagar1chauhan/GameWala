@@ -185,8 +185,8 @@ export default function POS() {
               )}
             </div>
             <div className="table-wrap">
-              <table className="t">
-                <thead><tr><th>Item</th><th>Serial / warranty</th><th style={{ width: 70 }}>Qty</th><th style={{ width: 110 }}>Price</th><th style={{ width: 150 }}>Discount</th>{kind === "gst" && <th style={{ width: 80 }}>GST %</th>}<th className="right">Amount</th><th /></tr></thead>
+              <table className="t pos-lines">
+                <thead><tr><th>Item</th><th style={{ width: 200 }}>Serial / warranty</th><th style={{ width: 84 }}>Qty</th><th style={{ width: 120 }}>Price</th><th style={{ width: 160 }}>Discount</th>{kind === "gst" && <th style={{ width: 76 }}>GST %</th>}<th className="right" style={{ width: 120 }}>Amount</th><th style={{ width: 44 }} /></tr></thead>
                 <tbody>
                   {items.map((it, i) => (
                     <tr key={it.key}>
@@ -195,12 +195,12 @@ export default function POS() {
                         {it.stock != null && it.stock < it.qty && <div className="small" style={{ color: "var(--warn)" }}>Only {it.stock} in stock</div>}</td>
                       <td><input className="input" placeholder={it.track_serial ? "Serial (required)" : "Serial"} value={it.serial || ""} onChange={(e) => upd(it.key, { serial: e.target.value })} />
                         <div className="row nowrap" style={{ marginTop: 4, gap: 4 }}><input className="input" style={{ height: 30, width: 60 }} type="number" min="0" value={it.warranty_months} onChange={(e) => upd(it.key, { warranty_months: e.target.value })} /><select className="input" style={{ height: 30, width: 86, padding: "0 6px" }} aria-label="Warranty unit" value={it.warranty_unit || "month"} onChange={(e) => upd(it.key, { warranty_unit: e.target.value })}>{WARRANTY_UNITS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div></td>
-                      <td><input className="input" type="number" min="1" value={it.qty} onChange={(e) => upd(it.key, { qty: Number(e.target.value) })} /></td>
-                      <td><input className="input" type="number" min="0" value={it.unit_price} onChange={(e) => upd(it.key, { unit_price: e.target.value })} /></td>
-                      <td><div className="row nowrap" style={{ gap: 4 }}><input className="input" type="number" min="0" value={it.discount_value} onChange={(e) => upd(it.key, { discount_value: e.target.value })} />
+                      <td className="pl-num"><input className="input" type="number" min="1" inputMode="numeric" aria-label="Quantity" value={it.qty} onChange={(e) => upd(it.key, { qty: Number(e.target.value) })} /></td>
+                      <td><input className="input" type="number" min="0" inputMode="decimal" aria-label="Price" value={it.unit_price} onChange={(e) => upd(it.key, { unit_price: e.target.value })} /></td>
+                      <td><div className="row nowrap" style={{ gap: 4 }}><input className="input" type="number" min="0" inputMode="decimal" aria-label="Discount" value={it.discount_value} onChange={(e) => upd(it.key, { discount_value: e.target.value })} />
                         <select className="input" style={{ width: 56, padding: "0 4px" }} value={it.discount_type} onChange={(e) => upd(it.key, { discount_type: e.target.value })}><option value="amount">₹</option><option value="percent">%</option></select></div></td>
-                      {kind === "gst" && <td><input className="input" type="number" min="0" max="40" value={it.gst_rate} onChange={(e) => upd(it.key, { gst_rate: e.target.value })} /></td>}
-                      <td className="right"><b>{money(calc.lines[i]?.total, true)}</b>{kind === "gst" && <div className="tiny dim">tax {money(calc.lines[i]?.tax, true)}</div>}</td>
+                      {kind === "gst" && <td className="pl-num"><input className="input" type="number" min="0" max="40" inputMode="decimal" aria-label="GST %" value={it.gst_rate} onChange={(e) => upd(it.key, { gst_rate: e.target.value })} /></td>}
+                      <td className="right amt"><b>{money(calc.lines[i]?.total, true)}</b>{kind === "gst" && <div className="tiny dim">tax {money(calc.lines[i]?.tax, true)}</div>}</td>
                       <td><Button size="sm" variant="ghost" className="icon" icon="x" aria-label="Remove" onClick={() => setItems((s) => s.filter((x) => x.key !== it.key))} /></td>
                     </tr>
                   ))}

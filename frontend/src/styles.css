@@ -419,3 +419,13 @@ table.t tbody tr:hover { background: var(--acc-soft); } table.t tr.click { curso
 .cbell-menu .cbell-item { flex-direction: column; align-items: flex-start; gap: 2px; opacity: .65; }
 .cbell-menu .cbell-item.unread { opacity: 1; border-left: 3px solid var(--acc); }
 @media (max-width: 720px) { .cbell-menu { position: fixed; left: 12px; right: 12px; top: 64px; width: auto; } }
+/* ---------- POS / bill line items: every column wide enough for its value */
+table.t.pos-lines { min-width: 1040px; }
+table.t.pos-lines th, table.t.pos-lines td { padding: 8px; vertical-align: top; }
+table.t.pos-lines th:first-child { min-width: 240px; }
+table.t.pos-lines .input { padding: 0 8px; }
+table.t.pos-lines input[type="number"] { text-align: right; -moz-appearance: textfield; appearance: textfield; }
+table.t.pos-lines input[type="number"]::-webkit-inner-spin-button, table.t.pos-lines input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+table.t.pos-lines td.pl-num input { text-align: center; }
+table.t.pos-lines td.amt { white-space: nowrap; padding-top: 18px; }
+table.t.pos-lines tbody tr:hover { background: transparent; }
