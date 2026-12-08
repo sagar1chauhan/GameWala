@@ -155,7 +155,7 @@ def pin_check(request):
         return Response({"serviceable": None, "message": "Could not check right now. We deliver across India."})
     if not couriers:
         return Response({"serviceable": False, "message": "Delivery not available to this PIN. Please contact us on WhatsApp."})
-    fastest = min(couriers, key=lambda c: c.get("days") or 99)
+    fastest = min(couriers, key=lambda c: int(str(c.get("days") or 99).split("-")[0] or 99))
     return Response({"serviceable": True, "days": fastest.get("days"), "etd": fastest.get("etd"),
                      "message": f"Delivery in about {fastest.get('days')} days", "cod": request.query_params.get("cod") == "1"})
 
