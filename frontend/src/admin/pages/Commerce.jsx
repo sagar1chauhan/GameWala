@@ -372,7 +372,8 @@ export function Shipments() {
         toolbar: can("shipping", "edit") && <Button icon="refresh" onClick={async () => { const r = await post("/shipments-simulate/").catch((e) => ({ detail: e.message })); toast(r.advanced !== undefined ? `Mock: advanced ${r.advanced} shipments` : r.detail, r.advanced !== undefined ? "ok" : "bad"); refresh(); }}>Simulate tracking (mock)</Button>,
         columns: [{ key: "ref", label: "For", render: (r) => <div><b>{r.ref}</b><div className="small muted">{r.target_type} · {r.direction}</div></div> }, { key: "name", label: "Customer", render: (r) => <div>{r.name}<div className="small muted">{r.city} {r.pincode}</div></div> },
           { key: "status", label: "Status", badge: true }, { key: "admin_confirmed_at", label: "Admin ✓", render: (r) => (r.admin_confirmed_at ? <Badge status="ok">{r.admin_confirmed_by_name}</Badge> : <Badge status="pending">No</Badge>) },
-          { key: "client_confirmed", label: "Client ✓", bool: true }, { key: "awb", label: "AWB", render: (r) => r.awb ? <span>{r.courier}<div className="mono small">{r.awb}</div></span> : "—" }, { key: "mode", label: "Mode", badge: true }],
+          { key: "client_confirmed", label: "Client ✓", bool: true }, { key: "awb", label: "AWB", render: (r) => r.awb ? <span>{r.courier}<div className="mono small">{r.awb}</div></span> : "—" }, { key: "mode", label: "Mode", badge: true },
+          { key: "last_error", label: "Last error", render: (r) => (r.last_error ? <span className="small" style={{ color: "var(--bad)", maxWidth: 260, display: "inline-block", wordBreak: "break-word" }} title={r.last_error}>{r.last_error}</span> : "—") }],
         filters: [{ name: "status", label: "Status", options: ["awaiting_confirmation", "pickup_scheduled", "picked_up", "in_transit", "out_for_delivery", "delivered", "cancelled", "failed"] }, { name: "direction", label: "Direction", options: ["forward", "reverse"] }],
         rowActions: (r) => <>
           {["awaiting_confirmation", "failed", "draft"].includes(r.status) && can("shipping", "approve") && <Button size="sm" onClick={() => setCfm({ ...r, client: r.client_confirmed })}>Confirm & book</Button>}
@@ -391,7 +392,7 @@ export function Shipments() {
         </> }} />
       <Modal open={!!cfm} onClose={() => setCfm(null)} title={`Book shipment ${cfm?.ref}`} footer={<>
         <Button onClick={async () => { try { await post(`/shipments/${cfm.id}/confirm/`, { client_confirmed: cfm.client, weight_kg: cfm.weight_kg, courier_id: cfm.courier_id }); toast("Confirmation saved"); refresh(); } catch (e) { toast(e.message, "bad"); } }}>Save confirmation</Button>
-        <Button variant="primary" onClick={async () => { try { await post(`/shipments/${cfm.id}/confirm/`, { client_confirmed: cfm.client, weight_kg: cfm.weight_kg, courier_id: cfm.courier_id }); await post(`/shipments/${cfm.id}/book/`); toast("Booked with Shiprocket"); setCfm(null); refresh(); } catch (e) { toast(e.message, "bad"); } }}>Confirm & book now</Button></>}>
+        <Button variant="primary" onClick={async () => { try { await post(`/shipments/${cfm.id}/confirm/`, { client_confirmed: cfm.client, weight_kg: cfm.weight_kg, courier_id: cfm.courier_id }); await post(`/shipments/${cfm.id}/book/`); toast("Booked with Shiprocket"); setCfm(null); refresh(); } catch (e) { toast(e.message, "bad"); setCfm((x) => x && { ...x, last_error: e.message }); refresh(); } }}>Confirm & book now</Button></>}>
         {cfm && <ShipConfirm s={cfm} set={setCfm} />}
       </Modal>
     </>
@@ -406,6 +407,7 @@ function ShipConfirm({ s, set }) {
       <div className="grid g2"><WeightInput label="Weight" value={s.weight_kg} onChange={(v) => set({ ...s, weight_kg: v })} />
         <Select label="Courier" value={s.courier_id || ""} placeholder="Shiprocket recommended" onChange={(e) => set({ ...s, courier_id: e.target.value })} options={(data?.couriers || []).map((c) => [c.courier_id, `${c.name} – ₹${c.rate} – ${c.etd || c.days + " days"}`])} /></div>
       {data?.mode === "MOCK" && <div className="alert info small">Shiprocket is in MOCK mode – booking is simulated.</div>}
+      {s.last_error && <div className="alert bad small">{s.last_error}</div>}
       <label className="check"><input type="checkbox" checked={!!s.client} onChange={(e) => set({ ...s, client: e.target.checked })} /><span>Client has confirmed this shipment (address, date, charges)</span></label>
     </div>
   );
